@@ -51,6 +51,7 @@ for (pair in list(
   )))
 }
 stopifnot(identical(base$file.exists$return$length, 'unknown'))
+stopifnot(identical(base$Sys.getenv$return$length, 'unknown'))
 
 stopifnot(
   identical(length(round(1.234, 1:3)), 3L),
@@ -61,7 +62,8 @@ stopifnot(
   identical(length(endsWith('abc', c('a', 'b', 'c'))), 3L),
   identical(length(startsWith('abc', character(0))), 0L),
   identical(length(endsWith('abc', character(0))), 0L),
-  identical(length(file.exists('a', c('b', 'c'))), 3L)
+  identical(length(file.exists('a', c('b', 'c'))), 3L),
+  length(Sys.getenv(character(0))) > 0L
 )
 
 cat('file.path, sprintf, recycled-argument, and seq_len length semantics passed\n')
