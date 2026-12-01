@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-01
+
+Data-revision release: completes the `vctrs` export inventory and fixes
+`base::Sys.getenv()` return length for empty inputs. No schema changes.
+
+### Function semantics
+
+- Complete `vctrs` 0.0.4 with its full export inventory from `vctrs`
+  0.7.3 (200 exported functions) and drop its `"partial": true` marker.
+  Many tidyverse packages (`purrr`, `dplyr`, `tidyr`, `ggplot2`,
+  `tibble`) whole-package `import(vctrs)`, so a complete inventory keeps
+  `RY010` active on typos and preserves strict `stopifnot()` scalar
+  proofs (sims1253/ry#945). The 11 existing curated entries keep their
+  contracts; newly added inventory entries list formal names only, with
+  `"injection": {"...": "splice"}` on the 11 additional dynamic-dots
+  helpers (`df_list`, `list_of`, `vec_cbind`, `vec_expand_grid`,
+  `vec_interleave`, `vec_pall`, `vec_pany`, `vec_ptype_common`,
+  `vec_ptype_show`, `vec_rbind`, `vec_type_common`). `tests/vctrs.R`
+  pins `vctrs` 0.7.3 against live R.
+- Fix `base::Sys.getenv()` (`base` 0.0.39) return length from `"arg0"`
+  to `"unknown"`: in GNU R, `Sys.getenv(character(0))` returns all
+  environment variables rather than a zero-length character vector.
+  Pinned with a live-R witness in `tests/base_lengths.R`.
+
 ## [0.7.1] - 2026-11-28
 
 Data-revision release: completes the testthat export inventory. No schema

@@ -152,6 +152,8 @@ jobs:
         run: Rscript --vanilla tests/covr.R
       - name: Verify testthat inventory
         run: Rscript --vanilla tests/testthat.R
+      - name: Verify vctrs inventory
+        run: Rscript --vanilla tests/vctrs.R
 
       - name: Test audit failure detection
         run: Rscript --vanilla tests/audits.R
