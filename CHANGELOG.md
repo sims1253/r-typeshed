@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-05
+
+Data-revision release: completes the `R6` export inventory and drops false exact
+class and fixed length claims on `stats::lm()`, `stats::aov()`, and `stats::glm()`.
+No schema changes.
+
+### Function semantics
+
+- Complete `R6` 0.0.2 with its full export inventory from `R6` 2.6.1 (`R6Class`,
+  `is.R6`, `is.R6Class`), its registered S3 methods, and drop its `"partial": true`
+  marker so `library(R6); Thing <- R6Class(...)` keeps the search path closed for
+  ry's R6 member and arity checks (#148). `tests/R6.R` pins `R6` 2.6.1 against
+  live R.
+- Drop exact closed `class` vectors and fixed `length` claims from `stats::lm()`,
+  `stats::aov()`, and `stats::glm()` (`base` 0.0.40), keeping `mode = "list"`,
+  `length = "unknown"`, and `na = false` (#147). Multi-response `lm()` returns
+  `c("mlm", "lm")`, `aov()` returns `c("aov", "lm")`, `c("maov", "aov", "mlm", "lm")`,
+  or `c("aovlist", "listof")` for `Error()` strata, `method = "model.frame"` returns
+  a `data.frame`, and list length varies with `x = TRUE` / `model = FALSE`.
+  `tests/model_fit_returns.R` pins these contracts against live R.
+
 ## [0.7.2] - 2026-12-01
 
 Data-revision release: completes the `vctrs` export inventory and fixes

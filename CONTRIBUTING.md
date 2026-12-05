@@ -108,6 +108,8 @@ Rscript --vanilla tests/tidyverse.R
 Rscript --vanilla tests/S7.R
 Rscript --vanilla tests/covr.R
 Rscript --vanilla tests/testthat.R
+Rscript --vanilla tests/R6.R
+Rscript --vanilla tests/model_fit_returns.R
 Rscript --vanilla tests/generators.R
 Rscript --vanilla tests/updates.R
 Rscript --vanilla tests/pinned_versions.R
