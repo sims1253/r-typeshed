@@ -32,7 +32,7 @@ upstream_versions <- function(packages) {
 
 # upstream-versions.json carries a mix of spellings: inventories record the
 # dot-normalized as.character(packageVersion()) form at curation time
-# (RColorBrewer 1.1.3), while the monthly publish step commits CRAN's
+# (RColorBrewer 1.1.3), while the scheduled update step commits CRAN's
 # canonical string from the plan matrix, which spells some versions with
 # dashes (survival 3.8-11, zoo 1.9-0). Comparisons therefore go through
 # package_version so a spelling difference never registers as a change;

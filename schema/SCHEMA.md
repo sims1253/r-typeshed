@@ -17,7 +17,7 @@ The required header fields are `schema_version`, `package`, and `version`. `func
 
 Function names map to signatures. A signature requires `params`, an ordered array of parameters, and `return`.
 
-Optional signature fields are `aliases`, `eval`, `force`, `no_return`, `schema_effect`, `scope_effect`, `conditional_scope_effect`, `predicate`, `assertion`, `return_length`, `return_mode`, `higher_order`, `injects`, `injection`, and `source_relative_path_arg`. The last field is the zero-based index of a literal argument containing a path relative to the current source file. `no_return` defaults to false and marks a function that never returns to its caller.
+Optional signature fields are `aliases`, `eval`, `data_mask_source`, `force`, `no_return`, `schema_effect`, `scope_effect`, `conditional_scope_effect`, `predicate`, `assertion`, `return_length`, `return_mode`, `higher_order`, `injects`, `injection`, and `source_relative_path_arg`. The last field is the zero-based index of a literal argument containing a path relative to the current source file. `no_return` defaults to false and marks a function that never returns to its caller.
 
 ### Parameters
 
@@ -65,6 +65,8 @@ With `return: "arg0"`, a `return_length` rule replaces only the length: the resu
 ### Evaluation and result schemas
 
 The `eval` map assigns parameter names one of `normal`, `quoted_symbol`, `quoted_expression`, `captures_promise`, `data_mask`, or `tidy_select`. These describe R's non-standard evaluation behavior. `captures_promise` records a promise captured without evaluation, including a variadic `...` promise capture.
+
+`data_mask_source` names the formal parameter that supplies the data frame for `data_mask` and `tidy_select` arguments (for example, `"data_mask_source": "data"` on `stats::lm`, `stats::glm`, or `survival` model helpers). When `data_mask_source` is omitted, consumers use the first formal parameter when it is unmasked. For `data_mask`, omitting an explicitly declared source argument leaves evaluation in the caller's scope.
 
 `force: {"kind": "sole_argument", "param": "x", "allow_named": true}`
 records a reviewed guarantee for calls with exactly one supplied, non-missing
