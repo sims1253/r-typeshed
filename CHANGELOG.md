@@ -4,6 +4,15 @@
 
 ### Function semantics
 
+- Add pinned, R-executed return examples under `examples/<pkg>.json` (schema in
+  `schema/examples.schema.json`) and a mechanical audit
+  `scripts/audit_return_examples.R` wired into `scripts/run_tests.R --suite required`
+  (#114). Each example evaluates in a fresh `Rscript --vanilla` subprocess and
+  checks both the example's `expect` (`typeof`, `class`, `length`, `anyNA`,
+  `is_null`) and the stub's declared `return`, `return_length`, and
+  `return_mode` contracts against live R. Initial corpus covers 38 high-reach
+  `base`/`stats`/`utils` functions and `mirai::status`, with mutation
+  self-tests in `tests/return_examples.R`.
 - Drop the false `length: "arg0"` claims on `base::substring()` (`base` 0.0.41)
   and `purrr::list_modify()` (`purrr` 0.0.5) after the new mechanical
   argument-recycling audit (`scripts/audit_arg_recycling.R`) caught that

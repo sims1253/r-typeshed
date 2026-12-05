@@ -78,6 +78,9 @@ discover_required_audits <- function() {
          args = character()),
     list(label = "scripts/audit_arg_recycling.R",
          script = file.path("scripts", "audit_arg_recycling.R"),
+         args = character()),
+    list(label = "scripts/audit_return_examples.R",
+         script = file.path("scripts", "audit_return_examples.R"),
          args = character())
   )
 }

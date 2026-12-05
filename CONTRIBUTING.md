@@ -54,7 +54,7 @@ Rscript --vanilla tests/install_set6_deps.R
 
 Run the unified regression suite and audits (discovers all `tests/*.R`
 automatically, plus the repo-level audits including the `length: argN`
-argument-recycling audit):
+argument-recycling audit and the pinned return-example audit):
 
 ```bash
 Rscript --vanilla scripts/run_tests.R --suite required
@@ -62,12 +62,13 @@ ry typeshed validate stubs/
 ```
 
 To inspect discovered checks without running them, run the advisory upstream
-drift probes, or run the argument-recycling audit standalone:
+drift probes, or run the argument-recycling or return-example audits standalone:
 
 ```bash
 Rscript --vanilla scripts/run_tests.R --suite required --list
 Rscript --vanilla scripts/run_tests.R --suite drift
 Rscript --vanilla scripts/audit_arg_recycling.R
+Rscript --vanilla scripts/audit_return_examples.R
 ```
 
 Run the inference gate (needs a pinned-ry build; see below):
@@ -80,6 +81,21 @@ scripts/inference_mutation_test.sh <ry-binary>
 The namespace audit skips packages that are not installed. Install the package
 you changed to check its declarations. Schema validation checks every stub,
 but does not verify its behavior against R.
+
+## Pinned return examples
+
+Pinned return examples live in sidecar files under `examples/<package>.json`
+(conforming to `schema/examples.schema.json`) so `stubs/<package>/<package>.json`
+remains strictly compatible with `ry typeshed validate` (`deny_unknown_fields`).
+Each entry pairs a self-contained R `call` expression with expected live-R
+observations (`typeof`, `class`, `length`, `anyNA`, `is_null`).
+
+`scripts/audit_return_examples.R` (run automatically by
+`scripts/run_tests.R --suite required`) evaluates each package's examples in a
+fresh `Rscript --vanilla` subprocess and verifies both that the live R result
+matches `expect` and that the stub's declared `return`, `return_length`, and
+`return_mode` contracts are consistent with that result. Packages that are not
+installed are skipped cleanly, matching `audit_typeshed.R`.
 
 ## Inference gate
 
