@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Tooling
+
+- Add `scripts/gen_nse_observed.R` to generate NSE (`eval`) metadata candidates
+  from GNU R runtime promise witnesses (`delayedAssign` forcing sentinels,
+  error-on-eval sentinels, differential data-mask probes, and call-site vs
+  caller-promise forwarding wrappers) combined with closure AST inspection
+  (`substitute`, `match.call`, `sys.call`, distinguishing label-only
+  `deparse(substitute(x))` from real capture) and S3 method dispatch (#121).
+  Emits a structured JSON candidate report with provenance, per-formal
+  evidence, stub disagreements, and unannotated candidates to stdout or a
+  review file, and refuses to write into `stubs/` directly. `tests/nse_observed.R`
+  covers conditional forcing, missing arguments, `...` forwarding, S3 dispatch,
+  and verifies >= 90% agreement against curated `base` `eval` entries.
+
 ### Function semantics
 
 - Drop the false `length: "arg0"` claims on `base::substring()` (`base` 0.0.41)

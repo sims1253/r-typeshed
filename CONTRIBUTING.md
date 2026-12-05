@@ -24,6 +24,21 @@ you want to describe before running either generator.
    `<tidy-select>` Rd markers (tidyverse style), run
    `Rscript --vanilla scripts/gen_nse_metadata.R <package>` to derive the `eval`
    metadata from the installed package.
+   For other packages (or to audit `captures_promise` and `quoted_expression`
+   candidates across any installed package), run the runtime promise-witness
+   candidate generator:
+
+   ```bash
+   Rscript --vanilla scripts/gen_nse_observed.R <package> --output review-nse.json
+   ```
+
+   `gen_nse_observed.R` combines `delayedAssign` forcing sentinels, error-on-eval
+   sentinels, data-mask differential probes, forwarding wrappers, closure AST
+   inspection (`substitute`, `match.call`, `sys.call`, excluding label-only
+   `deparse(substitute(x))`), and S3 method dispatch. It emits a JSON review
+   report with provenance, per-formal evidence, disagreements against existing
+   stub `eval` entries, and unannotated candidates — and refuses to write into
+   `stubs/` directly.
 3. Hand-curate return types, remaining evaluation modes, `injects`,
    `injection`, and `scope_effect` entries, aliases, datasets, and methods.
    If a hand-authored stub intentionally covers only a subset of the
