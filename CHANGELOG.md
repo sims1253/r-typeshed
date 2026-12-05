@@ -4,6 +4,11 @@
 
 ### Function semantics
 
+- Drop the false `length: "arg0"` claims on `base::substring()` (`base` 0.0.41)
+  and `purrr::list_modify()` (`purrr` 0.0.5) after the new mechanical
+  argument-recycling audit (`scripts/audit_arg_recycling.R`) caught that
+  `substring()` recycles `first`/`last` and `list_modify()` grows when `...`
+  supplies new named elements (#142).
 - Refresh `lifecycle` stub to 0.0.2 against `lifecycle` 1.0.5: add explicit
   `required` / `default` parameter metadata across all parameterized exports so
   `ry` enables `RY090` unknown-argument checks on every non-variadic
