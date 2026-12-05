@@ -211,10 +211,10 @@ stopifnot(identical(ex_res$topics_run, 1L), identical(ex_res$topics_ok, 1L), ide
 # Installed-style tests/ directory preserves sibling subdirectories.
 test_fixture <- tempfile("r-typeshed-testdir-")
 dir.create(file.path(test_fixture, "sub"), recursive = TRUE)
-on.exit(unlink(test_fixture, recursive = TRUE), add = TRUE)
 writeLines("helper_val <- 99L", file.path(test_fixture, "sub", "helper.R"))
 writeLines('source("sub/helper.R"); stopifnot(identical(helper_val, 99L))', file.path(test_fixture, "driver.R"))
 td_res <- harness$run_package_tests("<synthetic>", test_dir = test_fixture)
+unlink(test_fixture, recursive = TRUE)
 stopifnot(identical(td_res$files_total, 1L), identical(td_res$files_ok, 1L), identical(td_res$files_failed, 0L))
 
 cat("Synthetic tracer and diff engine checks passed.\n")
@@ -224,7 +224,6 @@ cat("Synthetic tracer and diff engine checks passed.\n")
 # ---------------------------------------------------------------------------
 tmp_dir <- tempfile("r-typeshed-obs-cli-")
 dir.create(tmp_dir, recursive = TRUE)
-on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
 
 # Deliberately broken stub for 4 stats functions + 1 accurate control (dnorm).
 mutated_stub_path <- file.path(tmp_dir, "stats_mutated.json")
@@ -397,5 +396,6 @@ stopifnot(
   !is.null(overwrite_status), overwrite_status != 0L,
   identical(readLines(mutated_stub_path, warn = FALSE), stub_before)
 )
+unlink(tmp_dir, recursive = TRUE)
 
 cat("Real base/stats CLI integration checks passed.\n")

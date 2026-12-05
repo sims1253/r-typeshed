@@ -226,4 +226,8 @@ Pass `--json` for structured JSON on stdout, `--json-out <path>` to save the
 JSON report alongside the human-readable summary, `--tests` to include
 installed package tests, or `--fail-on-suspect` to exit non-zero when suspect
 candidates are found. Diffs are review candidates only and are never
-auto-applied to stubs.
+auto-applied to stubs. Note that `base::trace()` exit hooks cannot observe
+functions that call `on.exit(..., add = FALSE)` internally (such functions
+override the installed exit hook and report zero observations); see `#160` for
+the optional one-time OOPSLA'20 signature corpus bootstrap pass deferred from
+`#115`.

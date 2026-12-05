@@ -10,7 +10,8 @@
   `length` (including `argN` relative lengths), `anyNA`, and `is.null` against
   stub return contracts to emit structured JSON and human-readable review
   candidates without ever auto-applying diffs, with unit and CLI integration
-  tests in `tests/observed_types.R` (#115).
+  tests in `tests/observed_types.R` (#115; optional OOPSLA'20 corpus bootstrap
+  tracked separately in #160).
 - Add `scripts/gen_nse_observed.R` to generate NSE (`eval`) metadata candidates
   from GNU R runtime promise witnesses (`delayedAssign` forcing sentinels,
   error-on-eval sentinels, differential data-mask probes, and call-site vs
