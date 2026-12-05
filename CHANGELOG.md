@@ -4,6 +4,16 @@
 
 ### Function semantics
 
+- Refresh `lifecycle` stub to 0.0.2 against `lifecycle` 1.0.5: add explicit
+  `required` / `default` parameter metadata across all parameterized exports so
+  `ry` enables `RY090` unknown-argument checks on every non-variadic
+  parameterized call (e.g. catching invalid `always = TRUE` on
+  `deprecate_stop()` and unknown arguments on `is_present()`), add
+  `no_return: true` on `deprecate_stop()`, `injection: {"expr": "full"}` on
+  `expect_defunct()` and `expect_deprecated()`, audited return contracts on
+  `badge()`, `is_present()`, `last_lifecycle_warnings()`,
+  `pkg_lifecycle_statuses()`, and `signal_*()`, and register
+  `print.lifecycle_warnings` in `s3_methods` (#152).
 - Update the `S7` stub to 0.0.3 with the full export inventory from `S7` 1.0.1
   (50 functions and 25 `class_*` values): add the 18 new 1.0.x exports (including `:=` with
   `eval: {"lhs": "quoted_symbol", "rhs": "quoted_expression"}` and
