@@ -57,7 +57,7 @@ stopifnot(is.character(err2), grepl('invalid recorded version for glue', err2, f
 # The comparison goes through package_version objects rather than exact
 # string equality: upstream-versions.json mixes spellings by construction
 # (curation records the dot-normalized as.character(packageVersion()) form
-# while the monthly publish step commits CRAN's canonical dash string), so
+# while the scheduled update step commits CRAN's canonical dash string), so
 # after a dash-spelled recorded bump (zoo 1.9-0 -> 1.9-1) the exact-string
 # gate failed even once the curator updated the oracle to the matching dot
 # form. Same guard style as same_version in scripts/update_typeshed.R,

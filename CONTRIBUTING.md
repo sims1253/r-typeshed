@@ -130,14 +130,11 @@ and diagnostic identities — not just counts.
   `tests/inference/dump-expectations.json`. `dump-types` has no
   `--typeshed` flag at the pin, so the gate stages the fixtures in a
   scratch project whose `ry.toml` points at the candidate stubs.
-- The corpus covers the semantic fixes one family per fixture pair:
-  `append` (PR #68), `as.vector` (PR #67), `AIC` (PR #69), density
-  lengths (PR #70), the `R.Version` callable (PR #71), and the
-  complex-math union returns (PR #73) — each false fact that used to be
-  inferred must now be absent, with a neighboring true-error control that
-  must still fire. Two known-safe fixtures, one higher-order
-  (`vapply` FUN.VALUE templating) case, and one eval/injection
-  (`data()` unknown bindings) pair round it out.
+- The corpus covers semantic fixes across fixture families (including `append`,
+  `as.vector`, `AIC`, density lengths, `R.Version`, complex-math union
+  returns, `vapply` templating, `data()` unknown bindings, partial stubs,
+  `S7`/`R6`, `covr`, and `model_fit` returns), verifying corrected inference
+  behavior alongside diagnostic controls where present.
 - `scripts/inference_mutation_test.sh` is the self-test: it copies
   `stubs/`, applies a deliberate schema-valid semantic mutation (for
   example reverting `dnorm`'s length to `"arg0"`), and asserts the gate

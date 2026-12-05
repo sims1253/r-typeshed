@@ -112,7 +112,7 @@ jobs:
     # skips the oracles' recorded-version gates so a harmless version bump
     # cannot fail a probe before its behavioral export/formal checks run —
     # version movement belongs to the report table, not the probe verdicts.
-    # Monthly update drafting stays in .github/workflows/update-typeshed.yml
+    # Daily update drafting stays in .github/workflows/update-typeshed.yml
     # — this job is the per-PR early-warning view, not a second planner.
     runs-on: ubuntu-latest
     continue-on-error: true

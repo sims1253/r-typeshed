@@ -23,6 +23,17 @@
   review file, and refuses to write into `stubs/` directly. `tests/nse_observed.R`
   covers conditional forcing, missing arguments, `...` forwarding, S3 dispatch,
   and verifies >= 90% agreement against curated `base` `eval` entries.
+- Add a unified test and audit runner (`scripts/run_tests.R`, with
+  `--suite required|drift|all` and `--list`) wired into CI to auto-discover
+  `tests/*.R` and run the configured repo audits, plus a mechanical
+  `length: argN` argument-recycling audit (`scripts/audit_arg_recycling.R`)
+  with unit tests in `tests/test_runner.R` and `tests/arg_recycling.R` (#142).
+- Fix `.github/workflows/update-typeshed.yml` and switch it to a daily capped
+  round-robin (default 4 packages per run, oldest-updated stubs first,
+  excluding open automation drafts before capping), bump `r-lib/actions` to
+  `v2.14.0`, and share a single prebuilt `ry` consumer binary via
+  `scripts/fetch_ry.sh` with SHA-256 verification and source-build fallback
+  (#151).
 
 ### Function semantics
 
