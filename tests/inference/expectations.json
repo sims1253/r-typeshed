@@ -72,12 +72,20 @@
   "mirai-diag": [
     {"code": "RY010", "severity": "warning", "line": 4, "column": 23}
   ],
+  "model-fit-clean": [],
+  "model-fit-diag": [
+    {"code": "RY040", "severity": "error", "line": 4, "column": 1}
+  ],
   "nullable-accessors-clean": [],
   "nullable-accessors-diag": [
     {"code": "RY040", "severity": "error", "line": 3, "column": 8}
   ],
   "partial-stub-clean": [],
   "r-version-clean": [],
+  "r6-clean": [],
+  "r6-diag": [
+    {"code": "RY010", "severity": "warning", "line": 5, "column": 7}
+  ],
   "s7-clean": [],
   "safe-clean": [],
   "selection-clean": [],

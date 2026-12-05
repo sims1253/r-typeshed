@@ -83,6 +83,9 @@ jobs:
         id: pins
         run: |
           Rscript --vanilla scripts/render_ci_packages.R pinned | tee pins.txt
+          # haven 2.6.0 requires S7 (>= 1.0.0), which conflicts with the
+          # pinned S7@0.2.2 oracle when resolving tidyverse@2.0.0.
+          echo "haven@2.5.5" >> pins.txt
           {
             echo 'packages<<EOF'
             cat pins.txt
@@ -154,6 +157,10 @@ jobs:
         run: Rscript --vanilla tests/testthat.R
       - name: Verify vctrs inventory
         run: Rscript --vanilla tests/vctrs.R
+      - name: Verify R6 inventory
+        run: Rscript --vanilla tests/R6.R
+      - name: Verify model-fit return contracts (lm, aov, glm)
+        run: Rscript --vanilla tests/model_fit_returns.R
 
       - name: Test audit failure detection
         run: Rscript --vanilla tests/audits.R
@@ -274,7 +281,7 @@ jobs:
         run: |
           set +e
           : > drift-probes.log
-          for probe in tests/set6.R tests/magrittr.R tests/glue.R tests/stringr.R tests/tibble.R tests/lifecycle.R tests/jsonlite.R tests/httr.R tests/checkmate.R tests/readr.R tests/scales.R tests/RColorBrewer.R tests/xml2.R tests/MASS.R tests/zoo.R tests/Matrix.R tests/gridExtra.R tests/curl.R tests/lubridate.R tests/knitr.R tests/data.table.R tests/tidyverse.R tests/S7.R tests/covr.R tests/testthat.R tests/vctrs.R tests/mirai.R tests/ggplot2.R tests/html_tags.R; do
+          for probe in tests/set6.R tests/magrittr.R tests/glue.R tests/stringr.R tests/tibble.R tests/lifecycle.R tests/jsonlite.R tests/httr.R tests/checkmate.R tests/readr.R tests/scales.R tests/RColorBrewer.R tests/xml2.R tests/MASS.R tests/zoo.R tests/Matrix.R tests/gridExtra.R tests/curl.R tests/lubridate.R tests/knitr.R tests/data.table.R tests/tidyverse.R tests/S7.R tests/covr.R tests/testthat.R tests/vctrs.R tests/R6.R tests/mirai.R tests/ggplot2.R tests/html_tags.R; do
             if Rscript --vanilla "$probe" >> drift-probes.log 2>&1; then
               echo "- PASS ${probe}" >> drift-report.md
             else
