@@ -44,80 +44,30 @@ files match the package name.
 
 ## Local checks
 
-Install the same R dependencies used by CI:
-
-```r
-install.packages(c("jsonlite", "rlang", "vctrs", "purrr", "dplyr", "mirai", "carrier"))
-```
-
-Run the regression checks and audits:
+Install the same pinned R dependencies used by CI (plus the archived `set6`
+oracle packages):
 
 ```bash
-Rscript --vanilla tests/audits.R
-Rscript --vanilla tests/base_lengths.R
-Rscript --vanilla tests/nullable_accessors.R
-Rscript --vanilla tests/ifelse_mode.R
-Rscript --vanilla tests/append.R
-Rscript --vanilla tests/selection_lengths.R
-Rscript --vanilla tests/as_vector.R
-Rscript --vanilla tests/aic_bic.R
-Rscript --vanilla tests/density_lengths.R
-Rscript --vanilla tests/complex_math.R
-Rscript --vanilla tests/result_modes.R
-Rscript --vanilla tests/input_modes.R
-Rscript --vanilla tests/dynamic_dots.R
-Rscript --vanilla tests/grid.R
-Rscript --vanilla tests/regmatches.R
-Rscript --vanilla tests/sort_int.R
-Rscript --vanilla tests/ggplot2.R
-Rscript --vanilla tests/rapply.R
-Rscript --vanilla tests/grep.R
-Rscript --vanilla tests/folds.R
-Rscript --vanilla tests/confint.R
-Rscript --vanilla tests/expand_grid.R
-Rscript --vanilla tests/dataframe_returns.R
-Rscript --vanilla tests/date_time_returns.R
-Rscript --vanilla tests/base_classes_na.R
-Rscript --vanilla tests/html_tags.R
-Rscript --vanilla tests/model_extract.R
-Rscript --vanilla tests/filter_position.R
-Rscript --vanilla tests/find.R
-Rscript --vanilla tests/mirai.R
-Rscript --vanilla tests/set6.R
-Rscript --vanilla tests/magrittr.R
-Rscript --vanilla tests/glue.R
-Rscript --vanilla tests/stringr.R
-Rscript --vanilla tests/tibble.R
-Rscript --vanilla tests/lifecycle.R
-Rscript --vanilla tests/jsonlite.R
-Rscript --vanilla tests/httr.R
-Rscript --vanilla tests/checkmate.R
-Rscript --vanilla tests/readr.R
-Rscript --vanilla tests/scales.R
-Rscript --vanilla tests/RColorBrewer.R
-Rscript --vanilla tests/xml2.R
-Rscript --vanilla tests/MASS.R
-Rscript --vanilla tests/zoo.R
-Rscript --vanilla tests/Matrix.R
-Rscript --vanilla tests/gridExtra.R
-Rscript --vanilla tests/curl.R
-Rscript --vanilla tests/lubridate.R
-Rscript --vanilla tests/knitr.R
-Rscript --vanilla tests/data.table.R
-Rscript --vanilla tests/tidyverse.R
-Rscript --vanilla tests/S7.R
-Rscript --vanilla tests/covr.R
-Rscript --vanilla tests/testthat.R
-Rscript --vanilla tests/R6.R
-Rscript --vanilla tests/model_fit_returns.R
-Rscript --vanilla tests/generators.R
-Rscript --vanilla tests/updates.R
-Rscript --vanilla tests/pinned_versions.R
-Rscript --vanilla scripts/gen_standard_globals.R --check
-Rscript --vanilla scripts/audit_zero_arg_primitives.R
-Rscript --vanilla scripts/audit_typeshed.R
-Rscript --vanilla scripts/audit_function_semantics.R
+Rscript --vanilla -e 'if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak", repos = "https://cloud.r-project.org"); pak::pkg_install(system2("Rscript", c("--vanilla", "scripts/render_ci_packages.R", "pinned"), stdout = TRUE))'
+Rscript --vanilla tests/install_set6_deps.R
+```
+
+Run the unified regression suite and audits (discovers all `tests/*.R`
+automatically, plus the repo-level audits including the `length: argN`
+argument-recycling audit):
+
+```bash
+Rscript --vanilla scripts/run_tests.R --suite required
 ry typeshed validate stubs/
+```
+
+To inspect discovered checks without running them, run the advisory upstream
+drift probes, or run the argument-recycling audit standalone:
+
+```bash
+Rscript --vanilla scripts/run_tests.R --suite required --list
+Rscript --vanilla scripts/run_tests.R --suite drift
+Rscript --vanilla scripts/audit_arg_recycling.R
 ```
 
 Run the inference gate (needs a pinned-ry build; see below):
