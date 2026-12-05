@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Function semantics
+
+- Update the `S7` stub to 0.0.3 with the full export inventory from `S7` 1.0.1
+  (50 functions and 25 `class_*` values): add the 18 new 1.0.x exports (including `:=` with
+  `eval: {"lhs": "quoted_symbol", "rhs": "quoted_expression"}` and
+  `scope_effect: "unknown_bindings"`, `convert_lazy`, `deprecated_class`,
+  `deprecated_generic`, `deprecated_property`, `new_external_class`,
+  `prop_info`, `S4_contains`, and the `S7_*` introspection/lifecycle helpers)
+  and refresh changed formals on `check_is_S7`, `new_object` (`.parent` ->
+  `_parent`), `new_S3_class`, and `set_props` (`object` -> `_object`) (#150).
+  Remove the temporary `haven@2.5.5` CI pin now that `S7` 1.0.1 satisfies
+  `haven` 2.6.0's `S7 (>= 1.0.0)` requirement. `tests/S7.R` pins `S7` 1.0.1
+  against live R.
+
 ## [0.7.3] - 2026-12-05
 
 Data-revision release: completes the `R6` export inventory and drops false exact
