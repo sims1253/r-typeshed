@@ -83,6 +83,9 @@ jobs:
         id: pins
         run: |
           Rscript --vanilla scripts/render_ci_packages.R pinned | tee pins.txt
+          # haven 2.6.0 requires S7 (>= 1.0.0), which conflicts with the
+          # pinned S7@0.2.2 oracle when resolving tidyverse@2.0.0.
+          echo "haven@2.5.5" >> pins.txt
           {
             echo 'packages<<EOF'
             cat pins.txt
