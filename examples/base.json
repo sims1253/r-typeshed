@@ -1,0 +1,354 @@
+{
+  "schema_version": "1",
+  "package": "base",
+  "functions": {
+    "sum": [
+      {
+        "call": "sum(1:5)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "sum(c(1, 2.5))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "sum(c(1L, NA_integer_))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": true }
+      }
+    ],
+    "mean": [
+      {
+        "call": "mean(1:5)",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "mean(c(1 + 2i, 3 + 4i))",
+        "expect": { "typeof": "complex", "class": ["complex"], "length": 1, "anyNA": false }
+      }
+    ],
+    "round": [
+      {
+        "call": "round(c(1.23, 4.56), 1)",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "round(1.23, c(0, 1, 2))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 3, "anyNA": false },
+        "note": "recycles digits; length is not fixed to arg0"
+      },
+      {
+        "call": "round(numeric(0), 2)",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 0, "anyNA": false }
+      }
+    ],
+    "cut": [
+      {
+        "call": "cut(1:10, 3)",
+        "expect": { "typeof": "integer", "class": ["factor"], "length": 10, "anyNA": false },
+        "note": "sims1253/ry#711: default returns a factor (integer storage)"
+      },
+      {
+        "call": "cut(1:10, 3, labels = FALSE)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 10, "anyNA": false },
+        "note": "labels = FALSE returns plain integer codes without factor class"
+      }
+    ],
+    "names": [
+      {
+        "call": "names(c(a = 1, b = 2))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false, "is_null": false }
+      },
+      {
+        "call": "names(1:3)",
+        "expect": { "typeof": "NULL", "class": ["NULL"], "length": 0, "anyNA": false, "is_null": true }
+      }
+    ],
+    "dim": [
+      {
+        "call": "dim(matrix(1:6, nrow = 2))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false, "is_null": false }
+      },
+      {
+        "call": "dim(1:3)",
+        "expect": { "typeof": "NULL", "class": ["NULL"], "length": 0, "anyNA": false, "is_null": true }
+      }
+    ],
+    "append": [
+      {
+        "call": "append(1:3, 4:5)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 5, "anyNA": false }
+      },
+      {
+        "call": "append(list(a = 1), list(b = 2))",
+        "expect": { "typeof": "list", "class": ["list"], "length": 2, "anyNA": false },
+        "note": "PR #68: append preserves list container rather than coercing to atomic"
+      }
+    ],
+    "as.vector": [
+      {
+        "call": "as.vector(list(a = 1, b = 2))",
+        "expect": { "typeof": "list", "class": ["list"], "length": 2, "anyNA": false },
+        "note": "PR #67: as.vector on a list keeps mode list when mode = 'any'"
+      },
+      {
+        "call": "as.vector(1:3, mode = 'character')",
+        "expect": { "typeof": "character", "class": ["character"], "length": 3, "anyNA": false }
+      }
+    ],
+    "substring": [
+      {
+        "call": "substring('abcdef', 1:3, 2:4)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 3, "anyNA": false },
+        "note": "#142: substring recycles first/last beyond length(text)"
+      }
+    ],
+    "substr": [
+      {
+        "call": "substr(c('abc', 'def'), 1, 2)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      }
+    ],
+    "sprintf": [
+      {
+        "call": "sprintf('%d-%s', 1:2, c('a', 'b'))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "sprintf('%d', integer(0))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 0, "anyNA": false },
+        "note": "zero-length input collapses sprintf result to length 0"
+      }
+    ],
+    "Sys.getenv": [
+      {
+        "call": "Sys.getenv('PATH')",
+        "expect": { "typeof": "character", "class": ["character"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "Sys.getenv(character(0))",
+        "expect": { "typeof": "character", "class": ["character"], "anyNA": false },
+        "note": "empty input returns the full environment vector, not length 0"
+      }
+    ],
+    "Sys.Date": [
+      {
+        "call": "Sys.Date()",
+        "expect": { "typeof": "double", "class": ["Date"], "length": 1, "anyNA": false }
+      }
+    ],
+    "Sys.time": [
+      {
+        "call": "Sys.time()",
+        "expect": { "typeof": "double", "class": ["POSIXct", "POSIXt"], "length": 1, "anyNA": false }
+      }
+    ],
+    "merge": [
+      {
+        "call": "merge(data.frame(k = 1:2, x = 3:4), data.frame(k = 2:3, y = 5:6))",
+        "expect": { "typeof": "list", "class": ["data.frame"], "length": 3, "anyNA": false },
+        "note": "sims1253/ry#709: merge on data.frames returns a data.frame (typeof list)"
+      }
+    ],
+    "read.csv": [
+      {
+        "call": "read.csv(text = 'a,b\\n1,2\\n3,4')",
+        "expect": { "typeof": "list", "class": ["data.frame"], "length": 2, "anyNA": false },
+        "note": "sims1253/ry#709: read.csv returns a data.frame"
+      }
+    ],
+    "table": [
+      {
+        "call": "table(c('a', 'b', 'a'))",
+        "expect": { "typeof": "integer", "class": ["table"], "length": 2, "anyNA": false }
+      }
+    ],
+    "AIC": [
+      {
+        "call": "AIC(lm(mpg ~ wt, data = mtcars))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false },
+        "note": "PR #69: single-model AIC returns scalar double"
+      },
+      {
+        "call": "AIC(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))",
+        "expect": { "typeof": "list", "class": ["data.frame"], "length": 2, "anyNA": false },
+        "note": "PR #69: multi-model AIC returns a data.frame"
+      }
+    ],
+    "BIC": [
+      {
+        "call": "BIC(lm(mpg ~ wt, data = mtcars))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "BIC(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt + hp, data = mtcars))",
+        "expect": { "typeof": "list", "class": ["data.frame"], "length": 2, "anyNA": false }
+      }
+    ],
+    "dnorm": [
+      {
+        "call": "dnorm(c(0, 1), mean = c(0, 1, 2))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 3, "anyNA": false },
+        "note": "PR #70: dnorm recycles mean/sd beyond length(x)"
+      }
+    ],
+    "lm": [
+      {
+        "call": "lm(mpg ~ wt, data = mtcars)",
+        "expect": { "typeof": "list", "class": ["lm"], "length": 12, "anyNA": false },
+        "note": "#147: single-response lm returns list of class 'lm'"
+      },
+      {
+        "call": "lm(cbind(mpg, disp) ~ wt, data = mtcars)",
+        "expect": { "typeof": "list", "class": ["mlm", "lm"], "length": 12, "anyNA": false },
+        "note": "#147: multi-response lm returns class c('mlm', 'lm')"
+      }
+    ],
+    "ifelse": [
+      {
+        "call": "ifelse(c(TRUE, FALSE), 1L, 2.5)",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "ifelse(c(NA, NA), 1L, 2L)",
+        "expect": { "typeof": "logical", "class": ["logical"], "length": 2, "anyNA": true },
+        "note": "all-NA test keeps logical storage from test template"
+      }
+    ],
+    "paste": [
+      {
+        "call": "paste(c('a', 'b'), 1:2, sep = '-')",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "paste(c('a', 'b'), 1:2, collapse = ',')",
+        "expect": { "typeof": "character", "class": ["character"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "paste('a', character(0), recycle0 = TRUE)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 0, "anyNA": false }
+      }
+    ],
+    "paste0": [
+      {
+        "call": "paste0(c('a', 'b'), 1:2)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "paste0(c('a', 'b'), collapse = '')",
+        "expect": { "typeof": "character", "class": ["character"], "length": 1, "anyNA": false }
+      }
+    ],
+    "unique": [
+      {
+        "call": "unique(c(1L, 1L, 2L))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "unique(character(0))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 0, "anyNA": false }
+      }
+    ],
+    "intersect": [
+      {
+        "call": "intersect(1:3, 2:4)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "intersect(1:3, integer(0))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 0, "anyNA": false }
+      }
+    ],
+    "union": [
+      {
+        "call": "union(1:2, 2:3)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 3, "anyNA": false }
+      },
+      {
+        "call": "union(integer(0), integer(0))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 0, "anyNA": false }
+      }
+    ],
+    "head": [
+      {
+        "call": "head(1:10, 3)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 3, "anyNA": false }
+      },
+      {
+        "call": "head(integer(0), 3)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 0, "anyNA": false }
+      }
+    ],
+    "grepl": [
+      {
+        "call": "grepl('^a', c('ab', 'cd', 'ae'))",
+        "expect": { "typeof": "logical", "class": ["logical"], "length": 3, "anyNA": false }
+      }
+    ],
+    "gsub": [
+      {
+        "call": "gsub('a', 'x', c('ab', 'ba'))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      }
+    ],
+    "file.path": [
+      {
+        "call": "file.path('a', c('b', 'c'))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "file.path('a', character(0))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 0, "anyNA": false }
+      }
+    ],
+    "abs": [
+      {
+        "call": "abs(c(-1L, 2L))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false }
+      },
+      {
+        "call": "abs(c(3 + 4i))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false }
+      }
+    ],
+    "max": [
+      {
+        "call": "max(1:3)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "max(integer(0))",
+        "expect": { "typeof": "double", "class": ["numeric"], "length": 1, "anyNA": false }
+      }
+    ],
+    "range": [
+      {
+        "call": "range(1:5)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false }
+      }
+    ],
+    "length": [
+      {
+        "call": "length(1:5)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": false }
+      }
+    ],
+    "nchar": [
+      {
+        "call": "nchar(c('a', 'bc'))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 2, "anyNA": false }
+      }
+    ],
+    "strsplit": [
+      {
+        "call": "strsplit(c('a,b', 'c'), ',')",
+        "expect": { "typeof": "list", "class": ["list"], "length": 2, "anyNA": false }
+      }
+    ],
+    "seq_len": [
+      {
+        "call": "seq_len(4)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 4, "anyNA": false }
+      }
+    ]
+  }
+}

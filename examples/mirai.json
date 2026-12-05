@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "package": "mirai",
+  "functions": {
+    "status": [
+      {
+        "call": "mirai::status()",
+        "expect": {
+          "typeof": "list",
+          "class": ["list"],
+          "length": 2,
+          "anyNA": false,
+          "is_null": false
+        },
+        "note": "sims1253/ry#382: mirai::status() returns a named list (2 elements without dispatcher)"
+      }
+    ]
+  }
+}
