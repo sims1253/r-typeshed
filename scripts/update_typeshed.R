@@ -49,6 +49,71 @@ changed_packages <- function(previous, current) {
   names(current)[!vapply(names(current), function(package) same_version(previous[[package]], current[[package]]), logical(1))]
 }
 
+stub_last_updated <- function(package, root) {
+  path <- stub_path(package, root)
+  if (!file.exists(path)) return(0)
+  rel <- substring(path, nchar(root) + 2L)
+  out <- tryCatch(
+    suppressWarnings(system2("git", c("-C", shQuote(root), "log", "-1", "--format=%ct", "--", shQuote(rel)), stdout = TRUE, stderr = FALSE)),
+    error = function(error) character()
+  )
+  if (!length(out) || !is.null(attr(out, "status"))) return(0)
+  ts <- suppressWarnings(as.numeric(trimws(out[[1]])))
+  if (is.na(ts)) 0 else ts
+}
+
+open_draft_packages <- function(prs, packages) {
+  heads <- vapply(prs, function(pr) if (is.character(pr$headRefName) && length(pr$headRefName) == 1L) pr$headRefName else "", character(1))
+  if (!length(heads)) return(character())
+  packages[vapply(packages, function(package) any(startsWith(heads, paste0("automation/typeshed-", package, "-"))), logical(1))]
+}
+
+select_plan_packages <- function(candidates, last_updated = NULL, exclude = character(), max_packages = NULL) {
+  remaining <- setdiff(candidates, exclude)
+  if (!length(remaining)) return(character())
+  timestamps <- vapply(remaining, function(package) {
+    ts <- if (!is.null(last_updated) && package %in% names(last_updated)) last_updated[[package]] else 0
+    if (length(ts) != 1L || is.na(ts)) 0 else as.numeric(ts)
+  }, numeric(1))
+  ordered <- remaining[order(timestamps, remaining, method = "radix")]
+  if (!is.null(max_packages)) {
+    if (length(max_packages) != 1L || is.na(max_packages) || max_packages < 1L) stop("max-packages must be a positive integer")
+    ordered <- head(ordered, as.integer(max_packages))
+  }
+  ordered
+}
+
+parse_plan_args <- function(args) {
+  package <- ""
+  open_prs <- NULL
+  max_packages <- NULL
+  i <- 1L
+  while (i <= length(args)) {
+    arg <- args[[i]]
+    if (arg == "--open-prs") {
+      if (i == length(args)) stop("--open-prs requires a file path")
+      open_prs <- args[[i + 1L]]
+      i <- i + 2L
+    } else if (arg == "--max-packages") {
+      if (i == length(args)) stop("--max-packages requires a positive integer")
+      raw <- args[[i + 1L]]
+      if (nzchar(raw)) {
+        if (!grepl("^[1-9][0-9]*$", raw)) stop("max-packages must be a positive integer")
+        max_packages <- as.integer(raw)
+      }
+      i <- i + 2L
+    } else if (startsWith(arg, "--")) {
+      stop(sprintf("Unknown option: %s", arg))
+    } else if (!nzchar(package)) {
+      package <- arg
+      i <- i + 1L
+    } else {
+      stop(sprintf("Unexpected argument: %s", arg))
+    }
+  }
+  list(package = package, open_prs = open_prs, max_packages = max_packages)
+}
+
 merge_draft <- function(curated, draft) {
   added <- setdiff(names(draft$functions), names(curated$functions))
   if (!length(added)) return(curated)
@@ -160,21 +225,31 @@ prepare_package <- function(package, root, report, expected_version = NULL) {
 }
 
 main <- function(args) {
-  if (!length(args) || !(args[[1]] %in% c("plan", "prepare"))) stop("Usage: update_typeshed.R plan [package] | prepare <package> <version> <report.md>")
+  if (!length(args) || !(args[[1]] %in% c("plan", "prepare"))) stop("Usage: update_typeshed.R plan [package] [--open-prs <file>] [--max-packages <n>] | prepare <package> <version> <report.md>")
   script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1]])
   root <- dirname(dirname(normalizePath(script)))
   if (!requireNamespace("jsonlite", quietly = TRUE)) stop("jsonlite is required")
-  package <- if (length(args) >= 2L) args[[2]] else ""
-  if (nzchar(package) && !valid_package(package)) stop("Invalid R package name")
   if (args[[1]] == "prepare") {
+    package <- if (length(args) >= 2L) args[[2]] else ""
     if (!nzchar(package) || length(args) != 4L) stop("prepare requires a package, version, and report path")
+    if (!valid_package(package)) stop("Invalid R package name")
     prepare_package(package, root, args[[4]], args[[3]])
   } else {
+    plan_args <- parse_plan_args(args[-1])
+    package <- plan_args$package
+    if (nzchar(package) && !valid_package(package)) stop("Invalid R package name")
     previous <- jsonlite::read_json(file.path(root, "upstream-versions.json"))
     packages <- if (nzchar(package)) package else names(previous)
     current <- upstream_versions(packages)
     if (nzchar(package) && is.null(current[[package]])) stop("Requested package is unavailable")
-    selected <- if (nzchar(package)) package else changed_packages(previous, current)
+    candidates <- if (nzchar(package)) package else changed_packages(previous, current)
+    exclude <- if (!is.null(plan_args$open_prs)) open_draft_packages(jsonlite::read_json(plan_args$open_prs), candidates) else character()
+    last_updated <- setNames(vapply(candidates, stub_last_updated, numeric(1), root = root), candidates)
+    selected <- select_plan_packages(candidates, last_updated = last_updated, exclude = exclude, max_packages = plan_args$max_packages)
+    deferred <- length(setdiff(candidates, exclude)) - length(selected)
+    if (length(exclude) || deferred > 0L) {
+      message(sprintf("Plan summary: %d candidate(s), %d skipped (open draft PR), %d selected, %d deferred by batch cap.", length(candidates), length(exclude), length(selected), deferred))
+    }
     bundled <- names(base_package_versions())
     matrix <- lapply(selected, function(package) list(package = package, version = current[[package]], bundled = package %in% bundled, stub = substring(stub_path(package, root), nchar(root) + 2L)))
     cat(jsonlite::toJSON(unname(matrix), auto_unbox = TRUE), "\n")

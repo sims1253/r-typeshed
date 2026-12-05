@@ -207,8 +207,10 @@ works for a new package or one with existing stubs. From the command line:
 gh workflow run update-typeshed.yml --repo sims1253/r-typeshed -f package=dplyr
 ```
 
-The same workflow checks upstream versions on the first day of each month.
-An empty package input runs that check immediately. CRAN supplies package
+The same workflow checks upstream versions daily and opens a capped batch of
+draft PRs (default 4 per run, configurable via `max_packages`), prioritizing
+the least-recently-updated stubs first and skipping packages with an open
+automation draft. An empty package input runs that check immediately. CRAN supplies package
 releases; `cmdstanr` uses Stan's R-universe repository. Base-priority packages
 such as `base` and `grid` follow the R installation used by CI and do not need
 a separate package install.

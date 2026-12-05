@@ -57,6 +57,71 @@ local({
   }
 })
 
+# Plan ordering, open-PR filtering before capping, and CLI argument parsing.
+stopifnot(identical(
+  open_draft_packages(
+    list(
+      list(headRefName = "automation/typeshed-S7-100-1"),
+      list(headRefName = "automation/typeshed-dbplyr-100-1"),
+      list(headRefName = "feat/unrelated")
+    ),
+    c("S", "S7", "dplyr", "dbplyr")
+  ),
+  c("S7", "dbplyr")
+))
+stopifnot(!length(open_draft_packages(list(), c("dplyr"))))
+
+stopifnot(identical(
+  select_plan_packages(
+    c("zeta", "alpha", "beta", "gamma"),
+    last_updated = c(zeta = 300, alpha = 200, beta = 100, gamma = 100),
+    max_packages = 2L
+  ),
+  c("beta", "gamma")
+))
+# Open draft PRs must be excluded before applying the batch cap so the queue keeps advancing.
+stopifnot(identical(
+  select_plan_packages(
+    c("zeta", "alpha", "beta", "gamma"),
+    last_updated = c(zeta = 300, alpha = 200, beta = 100, gamma = 100),
+    exclude = c("beta", "gamma"),
+    max_packages = 1L
+  ),
+  "alpha"
+))
+stopifnot(identical(
+  select_plan_packages(c("newpkg", "oldpkg"), last_updated = c(oldpkg = 500)),
+  c("newpkg", "oldpkg")
+))
+stopifnot(!length(select_plan_packages(c("a"), exclude = c("a"), max_packages = 2L)))
+
+parsed_default <- parse_plan_args(character())
+stopifnot(identical(parsed_default$package, ""), is.null(parsed_default$open_prs), is.null(parsed_default$max_packages))
+parsed_full <- parse_plan_args(c("", "--open-prs", "prs.json", "--max-packages", "4"))
+stopifnot(identical(parsed_full$package, ""), identical(parsed_full$open_prs, "prs.json"), identical(parsed_full$max_packages, 4L))
+for (bad_args in list(c("--max-packages", "0"), c("--max-packages", "-2"), c("--max-packages", "abc"), c("--open-prs"), c("--unknown"))) {
+  stopifnot(inherits(try(parse_plan_args(bad_args), silent = TRUE), "try-error"))
+}
+stopifnot(stub_last_updated("base", root) > 0, identical(stub_last_updated("nonexistentpkg", root), 0))
+
+# End-to-end plan with open-PR exclusion and max-packages cap.
+local({
+  prs_file <- tempfile(fileext = ".json")
+  on.exit(unlink(prs_file), add = TRUE)
+  write_json(list(list(headRefName = "automation/typeshed-dplyr-1-1", url = "https://example.invalid/1")), prs_file)
+  upstream_versions <- function(packages) {
+    list(dplyr = "99.0.0", ggplot2 = "99.0.0", brms = "99.0.0", covr = "99.0.0")
+  }
+  stub_last_updated <- function(package, root) {
+    c(dplyr = 100, ggplot2 = 200, brms = 300, covr = 200)[[package]]
+  }
+  plan <- main
+  environment(plan) <- environment()
+  output <- suppressMessages(capture.output(plan(c("plan", "", "--open-prs", prs_file, "--max-packages", "2"))))
+  entries <- jsonlite::fromJSON(paste(output, collapse = "\n"), simplifyVector = FALSE)
+  stopifnot(identical(vapply(entries, `[[`, character(1), "package"), c("covr", "ggplot2")))
+})
+
 main <- function() {
   work <- tempfile("typeshed-update-test-")
   dir.create(file.path(work, "scripts"), recursive = TRUE)
