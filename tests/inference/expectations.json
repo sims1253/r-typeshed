@@ -65,6 +65,10 @@
   "lazy-assign-diag": [
     {"code": "RY010", "severity": "warning", "line": 5, "column": 15}
   ],
+  "lifecycle-signallers-clean": [],
+  "lifecycle-signallers-diag": [
+    {"code": "RY090", "severity": "warning", "line": 2, "column": 25}
+  ],
   "math-union-diag": [
     {"code": "RY040", "severity": "error", "line": 4, "column": 8}
   ],
