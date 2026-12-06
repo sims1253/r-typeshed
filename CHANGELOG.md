@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Stub and verification tooling release: updates `S7` to 1.0.1 and refreshes
+`lifecycle` 1.0.5 with full `RY090` parameter metadata and audited contracts,
+drops false `length: "arg0"` claims on `base::substring()` and
+`purrr::list_modify()`, and adds pinned R-executed return examples, the
+argument-recycling audit, the unified test runner, the offline observed-type
+harness, and the NSE promise-witness candidate generator. No schema changes.
+
 ### Tooling
 
 - Add an offline observed-type harness (`scripts/trace_observed_types.R`) that
