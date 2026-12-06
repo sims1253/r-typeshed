@@ -1,0 +1,37 @@
+{
+  "schema_version": "2",
+  "package": "carrier",
+  "version": "0.0.1",
+  "functions": {
+    "crate": {
+      "params": [
+        {
+          "name": ".fn",
+          "required": true
+        },
+        "...",
+        ".parent_env",
+        ".error_arg",
+        ".error_call"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
+    "is_crate": {
+      "params": [
+        {
+          "name": "x",
+          "required": true
+        }
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    }
+  }
+}
