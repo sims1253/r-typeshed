@@ -22,7 +22,7 @@
   "dplyr": "1.2.1",
   "foreach": "1.5.2",
   "future": "1.76.0",
-  "ggplot2": "4.0.3",
+  "ggplot2": "4.0.5",
   "glue": "1.8.1",
   "grid": "4.6.1",
   "gridExtra": "2.3.1",
