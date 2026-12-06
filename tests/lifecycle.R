@@ -52,6 +52,15 @@ curated_returns <- list(
   signal_superseded = null_ret
 )
 
+# Signallers leave these no-default formals unforced (signal_stage() is a
+# no-op returning invisible(), and signal_experimental()/signal_superseded()
+# only call deprecate_soft() and signal_stage()), so omitting them succeeds in R.
+unforced_optional <- list(
+  signal_experimental = c("when", "what"),
+  signal_stage = c("stage", "what"),
+  signal_superseded = c("when", "what")
+)
+
 for (name in functions) {
   sig <- doc$functions[[name]]
   fn <- getExportedValue(pkg, name)
@@ -60,7 +69,10 @@ for (name in functions) {
   if (is.null(actual_names)) actual_names <- character()
   stopifnot(identical(param_names(sig$params), actual_names))
 
-  optional_params <- missing_optional_params(fn, setdiff(actual_names, "..."))
+  optional_params <- union(
+    missing_optional_params(fn, setdiff(actual_names, "...")),
+    if (name %in% names(unforced_optional)) unforced_optional[[name]] else character()
+  )
   for (i in seq_along(sig$params)) {
     p <- sig$params[[i]]
     p_name <- actual_names[[i]]
@@ -131,6 +143,9 @@ stopifnot(inherits(err_stop, "lifecycle_error_deprecated"))
 stopifnot(is.null(lifecycle::signal_stage("experimental", "foo()")))
 stopifnot(is.null(lifecycle::signal_experimental("1.0.0", "foo()")))
 stopifnot(is.null(lifecycle::signal_superseded("1.0.0", "foo()")))
+stopifnot(is.null(lifecycle::signal_stage()))
+stopifnot(is.null(lifecycle::signal_experimental()))
+stopifnot(is.null(lifecycle::signal_superseded()))
 options(old_opt)
 
 if (requireNamespace("vctrs", quietly = TRUE)) {

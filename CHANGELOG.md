@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-06
+
+Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
+arguments of `lifecycle::signal_stage()`, `signal_experimental()`, and
+`signal_superseded()` optional so `ry` does not emit false-positive `RY091`
+warnings. No schema changes.
+
+### Function semantics
+
+- Fix `lifecycle` 0.0.3 signaller formal metadata: mark `signal_stage(stage, what)`,
+  `signal_experimental(when, what)`, and `signal_superseded(when, what)` as
+  non-required (`"required": false, "default": false`). In `lifecycle` 1.0.5,
+  `signal_stage()` is a no-op returning `invisible()` and the deprecated
+  signallers forward without forcing `when` or `what`, so omitting them
+  succeeds in R. Keeping explicit `"default": false` preserves `RY090`
+  unknown-argument checking while preventing false-positive `RY091`. Pinned in
+  `tests/lifecycle.R` and `tests/inference/lifecycle-signallers-{clean,diag}.R`.
+
 ## [0.8.0] - 2026-12-06
 
 Stub and verification tooling release: updates `S7` to 1.0.1 and refreshes
