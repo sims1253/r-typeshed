@@ -59,6 +59,12 @@
   `tests/covr.R` now pins covr 4.1.0 and the new returns and requiredness,
   and `dump-covr` pins `base_r_exclusions()` and `instrument_packages()`.
 
+- Record `mirai` 2.7.4 in `upstream-versions.json` (from 2.7.3); no export or
+  formal changes. The flagged `everywhere`, `mirai`, and `try_mirai`
+  signatures are unchanged, and `.expr` remains required: each still errors
+  with "missing expression" when it is omitted. `tests/mirai.R` now pins
+  2.7.4.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
