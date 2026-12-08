@@ -65,6 +65,19 @@
   with "missing expression" when it is omitted. `tests/mirai.R` now pins
   2.7.4.
 
+- Record `survival` 3.8-13 in `upstream-versions.json` (from 3.8-12); no
+  export or formal changes, so the stub stays at revision 0.0.3. The 3.8-13
+  R sources change only function bodies (`clabel` and variable-attribute
+  preservation in `coxph`/`fromtimeline`, `plot.survfit`/`lines.survfit`
+  `xmax` handling, a `survfitAJ` index fix). None of them makes an
+  optional formal required (`lines.survfit` still handles a missing
+  `xmax`), so the deliberate `"required": false` flags from revision 0.0.2
+  stay valid. The generator's
+  `survfit` note (`formula, ...`) reports the generic's real formals; the
+  stub keeps `survfit.formula`'s complete order on purpose so positional
+  arguments and the data-mask contract follow the formula method (see the
+  0.0.2 correction of the curated survival signatures).
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
