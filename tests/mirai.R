@@ -4,7 +4,7 @@
 script <- sub('^--file=', '', grep('^--file=', commandArgs(FALSE), value = TRUE)[[1]])
 root <- dirname(dirname(normalizePath(script)))
 pkg <- "mirai"
-version <- "2.7.3"
+version <- "2.7.4"
 
 # The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
 # behavioral checks even when CRAN has moved past this recorded version.
