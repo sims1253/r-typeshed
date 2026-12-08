@@ -78,6 +78,17 @@
   arguments and the data-mask contract follow the formula method (see the
   0.0.2 correction of the curated survival signatures).
 
+- Refresh `future` to stub revision 0.0.3 against future 1.83.0
+  (`upstream-versions.json` moves from 1.76.0): `availableCores` and
+  `availableWorkers` gain `threadsPerWorker` between `default` and `which`,
+  matching R's formal order, so the sixth positional argument is now
+  `threadsPerWorker` rather than `which`. Both are re-exports from
+  parallelly, which added the formal in 1.50.0 (future 1.83.0 only requires
+  parallelly >= 1.48.0, so older parallelly installs still lack it). The
+  new formal has a default and neither entry carries positional `eval` or
+  callback metadata, so no other metadata moves. No other export or formal
+  changed; returns stay `{opaque, unknown, na: true}`.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
