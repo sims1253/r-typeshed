@@ -156,13 +156,17 @@
   },
   "covr": {
     "bindings": {
+      "excl": "list<len=3>",
       "flag": "logical<len=1>",
+      "inst": "logical<len=2>",
       "pal": "character<len=3>",
       "pct": "double<len=1>",
       "tally": "list<len=?>:data.frame"
     },
     "stale_embedded": {
+      "excl": "unknown",
       "flag": "unknown",
+      "inst": "unknown",
       "pal": "unknown",
       "pct": "unknown",
       "tally": "unknown"

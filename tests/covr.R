@@ -3,7 +3,7 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "covr"
-version <- "4.0.0"
+version <- "4.1.0"
 
 if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
   stopifnot(identical(as.character(packageVersion(pkg)), version))
@@ -54,6 +54,28 @@ for (df_fn in c("tally_coverage", "zero_coverage")) {
   stopifnot(identical(ret$mode, "list"), identical(ret$class, list("data.frame")))
   stopifnot(is.null(ret$columns))
 }
+
+# Curated returns of the instrumentation API added in covr 4.1.0. Each
+# formal without a default is forced by the body, so it is required.
+ret_head <- function(name) doc$functions[[name]]$return[c("mode", "length", "na")]
+stopifnot(identical(ret_head("base_r_exclusions"), list(mode = "list", length = "3", na = FALSE)))
+stopifnot(identical(ret_head("instrument_base_r"), list(mode = "list", length = "4", na = FALSE)))
+for (fn in c("instrument_packages", "local_instrumented_packages")) {
+  stopifnot(identical(ret_head(fn), list(mode = "logical", length = "arg0", na = FALSE)))
+}
+stopifnot(identical(ret_head("uninstrument_base_r"), list(mode = "null", length = "0", na = FALSE)))
+stopifnot(identical(doc$functions$uninstrument_packages$return, "arg0"))
+for (name in c("base_r_code_coverage", "base_r_compiled_coverage", "instrument_base_r",
+               "instrument_packages", "local_instrumented_packages", "trace_coverage",
+               "uninstrument_base_r", "uninstrument_packages")) {
+  fmls <- formals(getExportedValue(pkg, name))
+  no_default <- vapply(fmls, function(f) identical(f, quote(expr = )), logical(1))
+  required <- vapply(doc$functions[[name]]$params, function(p) {
+    is.list(p) && isTRUE(p$required)
+  }, logical(1))
+  stopifnot(identical(unname(required), unname(no_default)))
+}
+
 stopifnot(identical(
   doc$datasets$colorblind_palette,
   list(mode = "character", length = "3", na = FALSE)
@@ -67,7 +89,7 @@ declared_s3 <- vapply(doc$s3_methods, function(m) {
 }, character(1))
 stopifnot(setequal(declared_s3, expected_s3))
 
-# Runtime witnesses against live covr 4.0.0.
+# Runtime witnesses against live covr 4.1.0.
 stopifnot(identical(typeof(covr::in_covr()), "logical"),
           identical(length(covr::in_covr()), 1L),
           !anyNA(covr::in_covr()))
@@ -86,5 +108,8 @@ tally <- covr::tally_coverage(cov)
 stopifnot(is.data.frame(tally))
 zeros <- covr::zero_coverage(cov)
 stopifnot(is.data.frame(zeros))
+excl <- covr::base_r_exclusions()
+stopifnot(is.list(excl), identical(names(excl), c("base", "methods", "stats")),
+          all(vapply(excl, is.character, logical(1))))
 
 cat("covr exports, datasets, formals, S3 methods, and runtime witnesses verified.\n")
