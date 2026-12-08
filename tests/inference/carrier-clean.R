@@ -1,6 +1,6 @@
-# carrier clean fixture: crate() returns a callable `crate` closure, names
-# referenced inside a crated function literal and declared through `...`
-# stay silent, and is_crate() is a logical scalar.
+# carrier clean fixture: crate() returns a callable `crate` closure for
+# function, formula, and named-function inputs, and is_crate() is a logical
+# scalar usable in a condition.
 library(carrier)
 na_rm <- TRUE
 fn <- crate(function(x) stats::var(x, na.rm = na_rm), na_rm = na_rm)
