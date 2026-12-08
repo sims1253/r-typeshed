@@ -118,7 +118,12 @@
   `variables()`. `variables()`, `nvariables()`, `chain_ids()`, `draw_ids()`,
   `iteration_ids()`, and `reserved_variables()` keep `x` optional
   (`"required": false`), because calling them without `x` dispatches to
-  their `NULL` methods and succeeds in R.
+  their `NULL` methods and succeeds in R. Widen the returns to match those
+  `NULL` paths: `variables()` returns a `character`-or-`null` union
+  (`variables(NULL)` is `NULL`), and `nvariables()`, `nchains()`,
+  `ndraws()`, and `niterations()` return a scalar `integer`-or-`double`
+  union, because the `NULL` methods return double `0` and `niterations()`
+  returns a double for `draws_matrix` and `draws_rvars` objects.
 
 ## [0.8.1] - 2026-12-06
 

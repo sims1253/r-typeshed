@@ -993,8 +993,12 @@
         "x"
       ],
       "return": {
-        "mode": "integer",
+        "mode": "union",
         "length": "1",
+        "members": [
+          "integer",
+          "double"
+        ],
         "na": false
       }
     },
@@ -1003,8 +1007,12 @@
         "x"
       ],
       "return": {
-        "mode": "integer",
+        "mode": "union",
         "length": "1",
+        "members": [
+          "integer",
+          "double"
+        ],
         "na": false
       }
     },
@@ -1013,8 +1021,12 @@
         "x"
       ],
       "return": {
-        "mode": "integer",
+        "mode": "union",
         "length": "1",
+        "members": [
+          "integer",
+          "double"
+        ],
         "na": false
       }
     },
@@ -1028,8 +1040,12 @@
         "..."
       ],
       "return": {
-        "mode": "integer",
+        "mode": "union",
         "length": "1",
+        "members": [
+          "integer",
+          "double"
+        ],
         "na": false
       }
     },
@@ -1952,8 +1968,12 @@
         "..."
       ],
       "return": {
-        "mode": "character",
+        "mode": "union",
         "length": "unknown",
+        "members": [
+          "character",
+          "null"
+        ],
         "na": false
       }
     },
