@@ -142,6 +142,18 @@
       "pn": "integer<len=?>"
     }
   },
+  "carrier": {
+    "bindings": {
+      "fn": "function<len=1>:crate",
+      "lambda": "function<len=1>:crate",
+      "ok": "logical<len=1>"
+    },
+    "stale_embedded": {
+      "fn": "unknown",
+      "lambda": "unknown",
+      "ok": "unknown"
+    }
+  },
   "covr": {
     "bindings": {
       "flag": "logical<len=1>",

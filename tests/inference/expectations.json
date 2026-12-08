@@ -21,6 +21,11 @@
   "caller-arg-diag": [
     {"code": "RY010", "severity": "warning", "line": 3, "column": 39}
   ],
+  "carrier-clean": [],
+  "carrier-diag": [
+    {"code": "RY040", "severity": "error", "line": 4, "column": 6},
+    {"code": "RY091", "severity": "warning", "line": 5, "column": 6}
+  ],
   "covr-clean": [],
   "covr-diag": [
     {"code": "RY040", "severity": "error", "line": 3, "column": 6}
