@@ -3,7 +3,7 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "Matrix"
-version <- "1.7.6"
+version <- "1.7.7"
 opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
 
 # The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the

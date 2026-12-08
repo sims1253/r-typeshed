@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Package updates
+
+- Record `Matrix` 1.7-7 in `upstream-versions.json` (from 1.7.6); no
+  export or formal changes. The export set, every exported function's
+  formals and defaults, and the lazy datasets match 1.7.6 exactly;
+  `tests/Matrix.R` now pins 1.7.7.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
