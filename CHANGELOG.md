@@ -26,6 +26,21 @@
   CI's `gen_standard_globals.R --check` confirms the base inventory under
   4.6.2.
 
+### New stubs
+
+- Add carrier 0.0.1 with its complete export inventory from carrier 0.4.0
+  (`upstream-versions.json` moves from 0.3.0.4): `crate(.fn, ...,
+  .parent_env, .error_arg, .error_call)` with only `.fn` required, and
+  `is_crate(x)`, plus the registered `print.crate` S3 method (returns its
+  argument invisibly, `"arg0"`). `crate()` returns `function<len=1>` with
+  class `crate` and `na: false`: every non-error path (function literal,
+  formula, existing closure, namespace function, primitive, existing crate)
+  ends in `new_crate()`. `is_crate()` returns `logical<len=1>`, `na: false`
+  (`inherits()`). `tests/carrier.R` pins carrier 0.4.0 against live R
+  (exports, formals, requiredness, S3 registrations, and each `crate()`
+  input path), and `carrier-clean`/`carrier-diag`/`dump-carrier` pin
+  inference.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
