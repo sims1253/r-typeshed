@@ -2,7 +2,6 @@
   "schema_version": "2",
   "package": "bayesplot",
   "version": "0.0.2",
-  "partial": true,
   "functions": {
     "abline_01": {
       "params": [
@@ -343,8 +342,25 @@
     },
     "mcmc_areas": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "pars",
+        "regex_pars",
+        "transformations",
+        "...",
+        "area_method",
+        "prob",
+        "prob_outer",
+        "point_est",
+        "rhat",
+        "border_size",
+        "bw",
+        "adjust",
+        "kernel",
+        "n_dens",
+        "bounds"
       ],
       "return": {
         "mode": "opaque",
@@ -450,8 +466,22 @@
     },
     "mcmc_dens": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "pars",
+        "regex_pars",
+        "transformations",
+        "...",
+        "facet_args",
+        "trim",
+        "bw",
+        "adjust",
+        "kernel",
+        "n_dens",
+        "bounds",
+        "alpha"
       ],
       "return": {
         "mode": "opaque",
@@ -596,8 +626,20 @@
     },
     "mcmc_hist": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "pars",
+        "regex_pars",
+        "transformations",
+        "...",
+        "facet_args",
+        "binwidth",
+        "bins",
+        "breaks",
+        "freq",
+        "alpha"
       ],
       "return": {
         "mode": "opaque",
@@ -1088,8 +1130,24 @@
     },
     "mcmc_trace": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "pars",
+        "regex_pars",
+        "transformations",
+        "...",
+        "facet_args",
+        "n_warmup",
+        "iter1",
+        "window",
+        "size",
+        "alpha",
+        "highlight",
+        "np",
+        "np_style",
+        "divergences"
       ],
       "return": {
         "mode": "opaque",
@@ -1565,9 +1623,23 @@
     },
     "ppc_dens_overlay": {
       "params": [
-        "y",
-        "yrep",
-        "..."
+        {
+          "name": "y",
+          "required": true
+        },
+        {
+          "name": "yrep",
+          "required": true
+        },
+        "...",
+        "size",
+        "alpha",
+        "trim",
+        "bw",
+        "adjust",
+        "kernel",
+        "bounds",
+        "n_dens"
       ],
       "return": {
         "mode": "opaque",
@@ -1915,9 +1987,19 @@
     },
     "ppc_hist": {
       "params": [
-        "y",
-        "yrep",
-        "..."
+        {
+          "name": "y",
+          "required": true
+        },
+        {
+          "name": "yrep",
+          "required": true
+        },
+        "...",
+        "binwidth",
+        "bins",
+        "breaks",
+        "freq"
       ],
       "return": {
         "mode": "opaque",
@@ -2161,15 +2243,18 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "lw",
-          "required": true
+          "required": false,
+          "default": false
         },
         "pit",
         "compare",
@@ -2187,11 +2272,13 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         "lw",
         "...",
@@ -2212,11 +2299,13 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         "lw",
         "...",
@@ -2243,10 +2332,15 @@
     },
     "ppc_loo_pit_overlay": {
       "params": [
-        "y",
+        {
+          "name": "y",
+          "required": false,
+          "default": false
+        },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         "lw",
         "...",
@@ -2273,11 +2367,13 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         "lw",
         "...",
@@ -2325,11 +2421,13 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         "...",
         "pit",
@@ -2356,11 +2454,13 @@
       "params": [
         {
           "name": "y",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "yrep",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "group",
@@ -2513,9 +2613,19 @@
     },
     "ppc_scatter": {
       "params": [
-        "y",
-        "yrep",
-        "..."
+        {
+          "name": "y",
+          "required": true
+        },
+        {
+          "name": "yrep",
+          "required": true
+        },
+        "...",
+        "facet_args",
+        "size",
+        "alpha",
+        "ref_line"
       ],
       "return": {
         "mode": "opaque",
@@ -2614,9 +2724,21 @@
     },
     "ppc_stat": {
       "params": [
-        "y",
-        "yrep",
-        "..."
+        {
+          "name": "y",
+          "required": true
+        },
+        {
+          "name": "yrep",
+          "required": true
+        },
+        "stat",
+        "...",
+        "discrete",
+        "binwidth",
+        "bins",
+        "breaks",
+        "freq"
       ],
       "return": {
         "mode": "opaque",

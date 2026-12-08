@@ -89,6 +89,22 @@
   callback metadata, so no other metadata moves. No other export or formal
   changed; returns stay `{opaque, unknown, na: true}`.
 
+- Refresh `bayesplot` to stub revision 0.0.2 against bayesplot 1.17.0
+  (`upstream-versions.json` moves from 1.16.0). Add the 167 missing exported
+  functions with generated formals and opaque returns. The stub now lists all
+  175 exports, so drop `"partial": true`. Replace the abbreviated `(x, ...)` and
+  `(y, yrep, ...)` params of `mcmc_areas`, `mcmc_dens`, `mcmc_hist`,
+  `mcmc_trace`, `ppc_dens_overlay`, `ppc_hist`, `ppc_scatter`, and `ppc_stat`
+  with their full 1.17.0 formal lists. `x`, `y`, and `yrep` are required
+  because each call errors without them. Their curated `ggplot` returns are
+  unchanged. The PIT plots accept a precomputed `pit` instead of draws, so
+  `y`, `yrep`, and (for `ppc_loo_pit`) `lw` are optional
+  (`"required": false, "default": false`) in `ppc_loo_pit`,
+  `ppc_loo_pit_data`, `ppc_loo_pit_ecdf`, `ppc_loo_pit_overlay`,
+  `ppc_loo_pit_qq`, `ppc_pit_ecdf`, and `ppc_pit_ecdf_grouped`. Each call
+  succeeds with only `pit`, plus `group` for `ppc_pit_ecdf_grouped`, where
+  `group` stays required.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
