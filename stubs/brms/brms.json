@@ -445,8 +445,55 @@
     },
     "brm": {
       "params": [
-        "formula",
-        "data",
+        {
+          "name": "formula",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "data",
+          "required": false,
+          "default": false
+        },
+        "family",
+        "prior",
+        "autocor",
+        "data2",
+        "cov_ranef",
+        "sample_prior",
+        "sparse",
+        "knots",
+        "drop_unused_levels",
+        "stanvars",
+        "stan_funs",
+        "fit",
+        "save_pars",
+        "save_ranef",
+        "save_mevars",
+        "save_all_pars",
+        "init",
+        "inits",
+        "chains",
+        "iter",
+        "warmup",
+        "thin",
+        "cores",
+        "threads",
+        "opencl",
+        "normalize",
+        "control",
+        "algorithm",
+        "backend",
+        "future",
+        "silent",
+        "seed",
+        "save_model",
+        "stan_model_args",
+        "file",
+        "file_compress",
+        "file_refit",
+        "empty",
+        "rename",
         "..."
       ],
       "return": {
@@ -664,7 +711,8 @@
       "params": [
         {
           "name": "const",
-          "required": true
+          "required": false,
+          "default": false
         },
         "broadcast"
       ],
@@ -876,7 +924,8 @@
       "params": [
         {
           "name": "expr",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -889,7 +938,8 @@
       "params": [
         {
           "name": "expr",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -1732,17 +1782,6 @@
         "na": true
       }
     },
-    "fitted.brmsfit": {
-      "params": [
-        "object",
-        "..."
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": false
-      }
-    },
     "fixef": {
       "params": [
         {
@@ -2546,11 +2585,13 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "sdx",
-          "required": true
+          "required": false,
+          "default": false
         },
         "gr"
       ],
@@ -2620,7 +2661,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "id"
       ],
@@ -3196,6 +3238,7 @@
     "posterior_linpred": {
       "params": [
         "object",
+        "transform",
         "..."
       ],
       "return": {
@@ -4383,7 +4426,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4396,7 +4440,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "y2"
       ],
@@ -4410,7 +4455,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4423,7 +4469,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4446,7 +4493,8 @@
       "params": [
         {
           "name": "denom",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4459,7 +4507,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "sigma"
       ],
@@ -4473,7 +4522,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4486,7 +4536,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "gr"
       ],
@@ -4500,7 +4551,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -4544,7 +4596,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "scale"
       ],
@@ -5445,5 +5498,20 @@
         "na": true
       }
     }
-  }
+  },
+  "s3_methods": [
+    {
+      "generic": "fitted",
+      "class": "brmsfit",
+      "params": [
+        "object",
+        "..."
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": false
+      }
+    }
+  ]
 }

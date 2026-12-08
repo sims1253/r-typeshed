@@ -125,6 +125,20 @@
   union, because the `NULL` methods return double `0` and `niterations()`
   returns a double for `draws_matrix` and `draws_rvars` objects.
 
+- Refresh `brms` to stub revision 0.0.2 against brms 2.24.0
+  (`upstream-versions.json` moves from 2.23.0): add the 326 missing exported
+  functions with generated formals and unknown returns. `brm` now lists its
+  full 2.24.0 formal sequence; `formula` and `data` are marked
+  `"required": false, "default": false` because `brm(fit = <brmsfit>)` and
+  `brm(file = ...)` return without forcing them. `posterior_linpred` gains
+  `transform` to match the re-exported `rstantools` generic
+  `(object, transform, ...)`. The unexported `fitted.brmsfit` moves from
+  `functions` to `s3_methods` (`fitted`/`brmsfit`). Formula helpers that only
+  `substitute()` their argument and do not error when it is omitted (`cs`,
+  `cse`, `mo`, `me`, `constant`, and the `resp_*` addition terms) mark that
+  argument non-required. Generated formals were cross-checked against the
+  brms 2.24.0 source tarball.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
