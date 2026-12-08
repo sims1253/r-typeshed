@@ -14,6 +14,10 @@
   formals and defaults, and the lazy datasets match 4.0.3 exactly, and
   `tests/ggplot2.R` passes against 4.0.5.
 
+- Record `curl` 8.2.0 in `upstream-versions.json` (from 8.0.0); no export
+  or formal changes. The export set and every exported function's formals
+  and defaults match 8.0.0 exactly; `tests/curl.R` now pins 8.2.0.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
