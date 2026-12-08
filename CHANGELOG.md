@@ -130,7 +130,8 @@
   functions with generated formals and unknown returns. `brm` now lists its
   full 2.24.0 formal sequence; `formula` and `data` are marked
   `"required": false, "default": false` because `brm(fit = <brmsfit>)` and
-  `brm(file = ...)` return without forcing them. `posterior_linpred` gains
+  `brm(file = ...)` return without forcing them; `brm_multiple()` gets the
+  same flags because a saved `file` fit returns early. `posterior_linpred` gains
   `transform` to match the re-exported `rstantools` generic
   `(object, transform, ...)`. The unexported `fitted.brmsfit` moves from
   `functions` to `s3_methods` (`fitted`/`brmsfit`). Formula helpers that only

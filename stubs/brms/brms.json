@@ -509,11 +509,13 @@
       "params": [
         {
           "name": "formula",
-          "required": true
+          "required": false,
+          "default": false
         },
         {
           "name": "data",
-          "required": true
+          "required": false,
+          "default": false
         },
         "family",
         "prior",
