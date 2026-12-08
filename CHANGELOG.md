@@ -41,6 +41,24 @@
   input path), and `carrier-clean`/`carrier-diag`/`dump-carrier` pin
   inference.
 
+- Refresh `covr` to stub revision 0.0.2 against covr 4.1.0
+  (`upstream-versions.json` moves from 4.0.0): add the nine new
+  instrumentation exports `base_r_code_coverage`, `base_r_compiled_coverage`,
+  `base_r_exclusions`, `instrument_base_r`, `instrument_packages`,
+  `local_instrumented_packages`, `trace_coverage`, `uninstrument_base_r`, and
+  `uninstrument_packages`. Every formal without a default is forced by its
+  body and stays required. Curated returns: `base_r_exclusions()` is a
+  named `list<len=3>`, `instrument_base_r()` an invisible `list<len=4>`,
+  `instrument_packages()` and `local_instrumented_packages()` a logical
+  vector with one element per package (`length: "arg0"`, `na: false`),
+  `uninstrument_base_r()` returns `NULL`, and `uninstrument_packages()`
+  returns `packages` (`"arg0"`). The coverage runners
+  (`base_r_code_coverage`, `base_r_compiled_coverage`, `trace_coverage`) stay
+  opaque like the existing runners. Existing formals, the
+  `colorblind_palette` dataset, and the 13 S3 registrations are unchanged.
+  `tests/covr.R` now pins covr 4.1.0 and the new returns and requiredness,
+  and `dump-covr` pins `base_r_exclusions()` and `instrument_packages()`.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`

@@ -78,9 +78,10 @@
     "base_r_exclusions": {
       "params": [],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "list",
+        "length": "3",
+        "na": false,
+        "note": "Named list(base, methods, stats) of character vectors of function names. Source: covr 4.1.0 base_r_exclusions() body."
       }
     },
     "cobertura": {
@@ -304,9 +305,10 @@
         "cores"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "list",
+        "length": "4",
+        "na": false,
+        "note": "Invisible list(packages, excluded, no_srcref, uncompiled). Source: covr 4.1.0 instrument_base_r() body."
       }
     },
     "instrument_packages": {
@@ -320,9 +322,10 @@
         "cores"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "arg0",
+        "na": false,
+        "note": "Invisible logical vector named by `packages`, one element per package, TRUE when its counters were instrumented ahead of time. Source: covr 4.1.0 instrument_packages() and instrument_library_packages() bodies."
       }
     },
     "lcov": {
@@ -351,9 +354,10 @@
         ".local_envir"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "arg0",
+        "na": false,
+        "note": "Invisible logical vector named by `packages`, one element per package, TRUE when its counters were instrumented ahead of time. Source: covr 4.1.0 local_instrumented_packages() and instrument_library_packages() bodies."
       }
     },
     "package_coverage": {
@@ -523,9 +527,10 @@
         "packages"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "null",
+        "length": "0",
+        "na": false,
+        "note": "invisible(). Source: covr 4.1.0 uninstrument_base_r() body."
       }
     },
     "uninstrument_packages": {
@@ -536,11 +541,7 @@
         },
         "lib"
       ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
+      "return": "arg0"
     },
     "value": {
       "params": [
