@@ -2,7 +2,6 @@
   "schema_version": "2",
   "package": "posterior",
   "version": "0.0.2",
-  "partial": true,
   "functions": {
     "%**%": {
       "params": [
@@ -97,7 +96,10 @@
     },
     "as_draws_df": {
       "params": [
-        ".x",
+        {
+          "name": "x",
+          "required": true
+        },
         "..."
       ],
       "return": {
@@ -316,7 +318,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -385,7 +388,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -633,8 +637,15 @@
     },
     "extract_variable": {
       "params": [
-        "x",
-        "variable"
+        {
+          "name": "x",
+          "required": true
+        },
+        {
+          "name": "variable",
+          "required": true
+        },
+        "..."
       ],
       "return": {
         "mode": "opaque",
@@ -663,8 +674,15 @@
     },
     "extract_variable_matrix": {
       "params": [
-        "x",
-        "variable"
+        {
+          "name": "x",
+          "required": true
+        },
+        {
+          "name": "variable",
+          "required": true
+        },
+        "..."
       ],
       "return": {
         "mode": "opaque",
@@ -834,7 +852,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         }
       ],
       "return": {
@@ -1001,7 +1020,12 @@
     },
     "nvariables": {
       "params": [
-        "x"
+        {
+          "name": "x",
+          "required": false,
+          "default": false
+        },
+        "..."
       ],
       "return": {
         "mode": "integer",
@@ -1367,7 +1391,8 @@
       "params": [
         {
           "name": "x",
-          "required": true
+          "required": false,
+          "default": false
         },
         "..."
       ],
@@ -1824,7 +1849,10 @@
     },
     "summarise_draws": {
       "params": [
-        "x",
+        {
+          "name": ".x",
+          "required": true
+        },
         "..."
       ],
       "return": {
@@ -1838,7 +1866,10 @@
     },
     "summarize_draws": {
       "params": [
-        "x",
+        {
+          "name": ".x",
+          "required": true
+        },
         "..."
       ],
       "return": {
@@ -1913,7 +1944,12 @@
     },
     "variables": {
       "params": [
-        "x"
+        {
+          "name": "x",
+          "required": false,
+          "default": false
+        },
+        "..."
       ],
       "return": {
         "mode": "character",
@@ -1984,6 +2020,18 @@
         "length": "unknown",
         "na": true
       }
+    }
+  },
+  "datasets": {
+    ".__T__diag:base": {
+      "mode": "opaque",
+      "length": "unknown",
+      "na": true
+    },
+    ".__T__drop:base": {
+      "mode": "opaque",
+      "length": "unknown",
+      "na": true
     }
   }
 }

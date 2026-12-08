@@ -105,6 +105,21 @@
   succeeds with only `pit`, plus `group` for `ppc_pit_ecdf_grouped`, where
   `group` stays required.
 
+- Refresh `posterior` to stub revision 0.0.2 against posterior 1.8.1
+  (`upstream-versions.json` moves from 1.7.0) and complete its export
+  inventory: add the 125 missing exported functions as generated entries
+  (opaque returns with `na: true`) and the two exported S4 method tables
+  (`.__T__diag:base`, `.__T__drop:base`) under `datasets`, then drop
+  `"partial": true`. Correct the curated signatures to the real formals with
+  full `RY090` metadata while keeping their return metadata:
+  `as_draws_df(x, ...)` (was `.x`), `summarise_draws(.x, ...)` and
+  `summarize_draws(.x, ...)` (were `x`), and add the trailing `...` to
+  `extract_variable()`, `extract_variable_matrix()`, `nvariables()`, and
+  `variables()`. `variables()`, `nvariables()`, `chain_ids()`, `draw_ids()`,
+  `iteration_ids()`, and `reserved_variables()` keep `x` optional
+  (`"required": false`), because calling them without `x` dispatches to
+  their `NULL` methods and succeeds in R.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
