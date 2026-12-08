@@ -9,6 +9,11 @@
   formals and defaults, and the lazy datasets match 1.7.6 exactly;
   `tests/Matrix.R` now pins 1.7.7.
 
+- Record `ggplot2` 4.0.5 in `upstream-versions.json` (from 4.0.3); no
+  export or formal changes. The export set, every exported function's
+  formals and defaults, and the lazy datasets match 4.0.3 exactly, and
+  `tests/ggplot2.R` passes against 4.0.5.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
