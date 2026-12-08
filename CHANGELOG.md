@@ -18,6 +18,14 @@
   or formal changes. The export set and every exported function's formals
   and defaults match 8.0.0 exactly; `tests/curl.R` now pins 8.2.0.
 
+- Move the reference R release to 4.6.2: `base` and `grid` in
+  `upstream-versions.json` (from 4.6.1) and the CI `r-version` move
+  together, as `.github/workflows/ci.yml` requires. Between the R 4.6.1 and
+  4.6.2 sources, `src/library/base/R` and `src/library/grid` are unchanged;
+  `stats` only registers new `MPLfree1way` S3 methods, which add no exports.
+  CI's `gen_standard_globals.R --check` confirms the base inventory under
+  4.6.2.
+
 ## [0.8.1] - 2026-12-06
 
 Data-revision bug-fix release: keeps the unforced `stage`/`when`/`what`
