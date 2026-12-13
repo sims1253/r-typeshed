@@ -202,6 +202,20 @@ main <- function(argv) {
   if (check) {
     if (stale) {
       message(sprintf("%s: standard globals, datasets, or standard_packages are stale", stub))
+      existing_std <- document$standard_packages %||% list()
+      for (pkg in names(expected_standard_packages)) {
+        for (kind in c("exports", "lazydata", "internals")) {
+          got <- unlist(existing_std[[pkg]][[kind]] %||% list(), use.names = FALSE)
+          exp <- unlist(expected_standard_packages[[pkg]][[kind]] %||% list(), use.names = FALSE)
+          if (!identical(got, exp)) {
+            added <- setdiff(exp, got)
+            removed <- setdiff(got, exp)
+            message(sprintf("  standard_packages.%s.%s: +%d (%s) -%d (%s)",
+              pkg, kind, length(added), paste(head(added, 10), collapse = ", "),
+              length(removed), paste(head(removed, 10), collapse = ", ")))
+          }
+        }
+      }
       return(1L)
     }
     return(0L)
