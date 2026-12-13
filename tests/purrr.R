@@ -24,4 +24,8 @@ if (is.environment(lazydata)) {
 stopifnot(setequal(names(doc$functions), functions))
 stopifnot(setequal(names(doc$datasets), values))
 
+# purrr::is_null re-exports rlang::is_null (primitive base::is.null), so its
+# formal list is hand-curated rather than empty from formals().
+stopifnot(identical(doc$functions[["is_null"]]$params, list(list(name = "x", required = TRUE))))
+
 cat("purrr complete export inventory verified.\n")

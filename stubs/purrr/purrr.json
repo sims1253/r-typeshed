@@ -397,6 +397,9 @@
         "mode": "opaque",
         "length": "unknown",
         "na": true
+      },
+      "injection": {
+        "...": "splice"
       }
     },
     "flatten": {
@@ -1152,11 +1155,24 @@
       }
     },
     "is_null": {
-      "params": [],
+      "params": [
+        {
+          "name": "x",
+          "required": true
+        }
+      ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
+      },
+      "predicate": {
+        "subject_param": "x",
+        "target": {
+          "mode": "null",
+          "length": "0",
+          "na": false
+        }
       }
     },
     "is_rate": {

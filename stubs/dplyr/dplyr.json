@@ -95,6 +95,9 @@
         "mode": "opaque",
         "length": "unknown",
         "na": true
+      },
+      "injection": {
+        "...": "full"
       }
     },
     "add_rownames": {
@@ -828,6 +831,9 @@
         "mode": "opaque",
         "length": "unknown",
         "na": true
+      },
+      "injection": {
+        "...": "full"
       }
     },
     "db_analyze": {
@@ -2372,6 +2378,9 @@
         "mode": "opaque",
         "length": "unknown",
         "na": true
+      },
+      "injection": {
+        "...": "full"
       }
     },
     "make_tbl": {
