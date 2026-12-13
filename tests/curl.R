@@ -3,7 +3,7 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "curl"
-version <- "8.2.0"
+version <- "8.3.0"
 opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
 
 # The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
@@ -22,6 +22,15 @@ stopifnot(setequal(names(doc$functions), functions))
 stopifnot(setequal(names(doc$datasets), values))
 for (name in functions) {
   sig <- doc$functions[[name]]
+  if (name == "curl_ready") {
+    # R_curl_ready returns Rf_ScalarLogical(is_ready(req)).
+    stopifnot(
+      identical(formals(curl::curl_ready), as.pairlist(alist(con = ))),
+      identical(sig$params, list(list(name = "con", required = TRUE))),
+      identical(sig$return, list(mode = "logical", length = "1", na = FALSE))
+    )
+    next
+  }
   stopifnot(identical(sig$params, as.list(names(formals(getExportedValue(pkg, name))))))
   stopifnot(identical(sig$return, opaque))
 }
