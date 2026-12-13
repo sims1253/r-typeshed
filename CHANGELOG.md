@@ -116,6 +116,10 @@
   union, because the `NULL` methods return double `0` and `niterations()`
   returns a double for `draws_matrix` and `draws_rvars` objects.
 
+- Record brms 2.24.1. The saved-fit paths in `brm` and `brm_multiple`
+  and the formula helpers that capture expressions still allow omitted
+  arguments, so the existing signatures stand.
+
 - Refresh `brms` to stub revision 0.0.2 against brms 2.24.0
   (`upstream-versions.json` moves from 2.23.0): add the 326 missing exported
   functions with generated formals and unknown returns. `brm` now lists its
