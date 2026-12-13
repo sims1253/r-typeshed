@@ -134,6 +134,42 @@ generated_s3_methods <- function(document) {
   entries[sort(names(entries), method = "radix")]
 }
 
+# Per-package export, lazydata, and internal namespace ownership for the 7
+# standard R packages bundled into base.json (#183 / ry#1066). The three sets
+# are pairwise disjoint per package so consumers can distinguish `::`
+# (exports U lazydata) from `:::` (exports U internals) and baseenv() from
+# search-path attached standard packages.
+generated_standard_packages <- function() {
+  pkgs <- sort(standard_packages, method = "radix")
+  inventories <- lapply(pkgs, function(pkg) {
+    ns <- asNamespace(pkg)
+    exports <- if (pkg == "base") {
+      ls(baseenv(), all.names = TRUE)
+    } else {
+      getNamespaceExports(ns)
+    }
+    exports <- sort(unique(exports[nzchar(exports)]), method = "radix")
+    ld <- ns$.__NAMESPACE__.$lazydata
+    lazydata <- if (is.environment(ld)) {
+      raw_ld <- ls(ld, all.names = TRUE)
+      setdiff(sort(unique(raw_ld[nzchar(raw_ld)]), method = "radix"), exports)
+    } else {
+      character()
+    }
+    all_ns <- ls(ns, all.names = TRUE)
+    internals <- setdiff(
+      sort(unique(all_ns[nzchar(all_ns)]), method = "radix"),
+      union(exports, lazydata)
+    )
+    list(
+      exports = as.list(exports),
+      lazydata = as.list(lazydata),
+      internals = as.list(internals)
+    )
+  })
+  setNames(inventories, pkgs)
+}
+
 `%||%` <- function(left, right) if (is.null(left)) right else left
 
 main <- function(argv) {
@@ -156,14 +192,16 @@ main <- function(argv) {
   generated_methods <- generated_s3_methods(document)
   document$s3_methods <- c(existing_s3_methods, unname(generated_methods[setdiff(names(generated_methods), existing_s3_keys)]))
   expected <- generated_globals(document)
+  expected_standard_packages <- generated_standard_packages()
 
   stale <- !identical(document$globals$ambient %||% list(), as.list(expected$ambient)) ||
     !identical(document$globals$ambient_functions %||% list(), as.list(expected$ambient_functions)) ||
     !identical(existing_datasets, document$datasets) ||
-    !identical(existing_s3_methods, document$s3_methods)
+    !identical(existing_s3_methods, document$s3_methods) ||
+    !identical(document$standard_packages %||% list(), expected_standard_packages)
   if (check) {
     if (stale) {
-      message(sprintf("%s: standard globals or datasets are stale", stub))
+      message(sprintf("%s: standard globals, datasets, or standard_packages are stale", stub))
       return(1L)
     }
     return(0L)
@@ -171,6 +209,7 @@ main <- function(argv) {
 
   document$globals$ambient <- as.list(expected$ambient)
   document$globals$ambient_functions <- as.list(expected$ambient_functions)
+  document$standard_packages <- expected_standard_packages
   writeLines(jsonlite::toJSON(document, auto_unbox = TRUE, pretty = TRUE, null = "null"), stub, useBytes = TRUE)
   0L
 }

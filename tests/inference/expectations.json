@@ -26,6 +26,11 @@
     {"code": "RY040", "severity": "error", "line": 4, "column": 6},
     {"code": "RY091", "severity": "warning", "line": 5, "column": 6}
   ],
+  "checkmate-vctrs-assertions-clean": [],
+  "checkmate-vctrs-assertions-diag": [
+    {"code": "RY040", "severity": "error", "line": 4, "column": 3},
+    {"code": "RY040", "severity": "error", "line": 8, "column": 3}
+  ],
   "covr-clean": [],
   "covr-diag": [
     {"code": "RY040", "severity": "error", "line": 3, "column": 6}
