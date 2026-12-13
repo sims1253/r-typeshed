@@ -212,6 +212,9 @@
         "...",
         "cache"
       ],
+      "eval": {
+        "...": "quoted_expression"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -230,6 +233,9 @@
         "once",
         "label"
       ],
+      "eval": {
+        "...": "quoted_expression"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -267,6 +273,9 @@
         "theme",
         "lang"
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -532,9 +541,9 @@
         "cacheReadHook"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "createWebDependency": {
@@ -649,9 +658,9 @@
         "domain"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "devmode": {
@@ -788,9 +797,23 @@
     },
     "eventReactive": {
       "params": [
-        "eventExpr",
-        "valueExpr",
-        "..."
+        {
+          "name": "eventExpr",
+          "required": true
+        },
+        {
+          "name": "valueExpr",
+          "required": true
+        },
+        "event.env",
+        "event.quoted",
+        "value.env",
+        "value.quoted",
+        "...",
+        "label",
+        "domain",
+        "ignoreNULL",
+        "ignoreInit"
       ],
       "eval": {
         "eventExpr": "quoted_expression",
@@ -824,10 +847,13 @@
         "env",
         "quoted"
       ],
+      "eval": {
+        "expr": "quoted_expression"
+      },
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "fileInput": {
@@ -940,6 +966,9 @@
         "...",
         "cellArgs"
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -977,9 +1006,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "null",
+        "length": "0",
+        "na": false
       }
     },
     "freezeReactiveValue": {
@@ -994,9 +1023,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "null",
+        "length": "0",
+        "na": false
       }
     },
     "getCurrentOutputInfo": {
@@ -1467,10 +1496,13 @@
         "wrappedWithLabel",
         "..stacktraceon"
       ],
+      "eval": {
+        "expr": "quoted_expression"
+      },
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "invalidateLater": {
@@ -1495,9 +1527,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "is.reactive": {
@@ -1508,9 +1540,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "is.reactivevalues": {
@@ -1521,9 +1553,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "is.shiny.appobj": {
@@ -1534,9 +1566,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "is.singleton": {
@@ -1547,17 +1579,17 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "isRunning": {
       "params": [],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "isTruthy": {
@@ -1568,9 +1600,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "logical",
+        "length": "1",
+        "na": false
       }
     },
     "isolate": {
@@ -1640,9 +1672,9 @@
         "env"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "null",
+        "length": "0",
+        "na": false
       }
     },
     "markRenderFunction": {
@@ -1661,9 +1693,9 @@
         "cacheReadHook"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "markdown": {
@@ -1891,8 +1923,19 @@
     },
     "observe": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "env",
+        "quoted",
+        "...",
+        "label",
+        "suspended",
+        "priority",
+        "domain",
+        "autoDestroy",
+        "..stacktraceon"
       ],
       "eval": {
         "x": "quoted_expression"
@@ -1905,9 +1948,27 @@
     },
     "observeEvent": {
       "params": [
-        "eventExpr",
-        "handlerExpr",
-        "..."
+        {
+          "name": "eventExpr",
+          "required": true
+        },
+        {
+          "name": "handlerExpr",
+          "required": true
+        },
+        "event.env",
+        "event.quoted",
+        "handler.env",
+        "handler.quoted",
+        "...",
+        "label",
+        "suspended",
+        "priority",
+        "domain",
+        "autoDestroy",
+        "ignoreNULL",
+        "ignoreInit",
+        "once"
       ],
       "eval": {
         "eventExpr": "quoted_expression",
@@ -2270,9 +2331,9 @@
         "..stacktraceon"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "radioButtons": {
@@ -2300,8 +2361,16 @@
     },
     "reactive": {
       "params": [
-        "x",
-        "..."
+        {
+          "name": "x",
+          "required": true
+        },
+        "env",
+        "quoted",
+        "...",
+        "label",
+        "domain",
+        "..stacktraceon"
       ],
       "eval": {
         "x": "quoted_expression"
@@ -2345,10 +2414,13 @@
         },
         "..."
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "reactivePoll": {
@@ -2371,9 +2443,9 @@
         }
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "reactiveTimer": {
@@ -2382,9 +2454,9 @@
         "session"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "reactiveVal": {
@@ -2393,15 +2465,18 @@
         "label"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "reactiveValues": {
       "params": [
         "..."
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -2607,16 +2682,29 @@
         "width",
         "height"
       ],
+      "eval": {
+        "expr": "quoted_expression",
+        "cacheKeyExpr": "quoted_expression"
+      },
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "renderDataTable": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "options",
+        "searchDelay",
+        "callback",
+        "escape",
+        "env",
+        "quoted",
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2629,8 +2717,18 @@
     },
     "renderImage": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "env",
+        "quoted",
+        {
+          "name": "deleteFile",
+          "required": false,
+          "default": false
+        },
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2643,8 +2741,19 @@
     },
     "renderPlot": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "width",
+        "height",
+        "res",
+        "...",
+        "alt",
+        "env",
+        "quoted",
+        "execOnResize",
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2657,8 +2766,14 @@
     },
     "renderPrint": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "env",
+        "quoted",
+        "width",
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2671,8 +2786,24 @@
     },
     "renderTable": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "striped",
+        "hover",
+        "bordered",
+        "spacing",
+        "width",
+        "align",
+        "rownames",
+        "colnames",
+        "digits",
+        "na",
+        "...",
+        "env",
+        "quoted",
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2685,8 +2816,14 @@
     },
     "renderText": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "env",
+        "quoted",
+        "outputArgs",
+        "sep"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2699,8 +2836,13 @@
     },
     "renderUI": {
       "params": [
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "env",
+        "quoted",
+        "outputArgs"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -2720,9 +2862,9 @@
         "seed"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "req": {
@@ -3043,6 +3185,9 @@
       "params": [
         "..."
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -3302,6 +3447,9 @@
         "cellWidths",
         "cellArgs"
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -3559,8 +3707,12 @@
     "testServer": {
       "params": [
         "app",
-        "expr",
-        "..."
+        {
+          "name": "expr",
+          "required": true
+        },
+        "args",
+        "session"
       ],
       "eval": {
         "expr": "quoted_expression"
@@ -3661,9 +3813,9 @@
         "domain"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "function",
+        "length": "1",
+        "na": false
       }
     },
     "titlePanel": {
@@ -4062,6 +4214,9 @@
         "...",
         "errorClass"
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -4142,6 +4297,9 @@
         "...",
         "fluid"
       ],
+      "injection": {
+        "...": "splice"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -4216,6 +4374,9 @@
         "env",
         "quoted"
       ],
+      "eval": {
+        "expr": "quoted_expression"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
@@ -4247,6 +4408,9 @@
         },
         ".noWS"
       ],
+      "eval": {
+        "code": "quoted_expression"
+      },
       "return": {
         "mode": "opaque",
         "length": "unknown",
