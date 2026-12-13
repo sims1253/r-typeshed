@@ -55,6 +55,7 @@
   "density-diag": [
     {"code": "RY002", "severity": "warning", "line": 4, "column": 5}
   ],
+  "generics-setops-clean": [],
   "higher-order-diag": [
     {"code": "RY040", "severity": "error", "line": 4, "column": 8}
   ],
@@ -74,6 +75,7 @@
   "lifecycle-signallers-diag": [
     {"code": "RY090", "severity": "warning", "line": 2, "column": 25}
   ],
+  "match-arg-clean": [],
   "math-union-diag": [
     {"code": "RY040", "severity": "error", "line": 4, "column": 8}
   ],

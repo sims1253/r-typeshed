@@ -22,5 +22,8 @@ ci_packages <- c(
   "tidyverse",
   "S7",
   "covr",
-  "testthat"
+  "testthat",
+  "tidyr",
+  "recipes",
+  "generics"
 )

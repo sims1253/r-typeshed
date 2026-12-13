@@ -91,6 +91,7 @@ Run the inference gate (needs a pinned-ry build; see below):
 ```bash
 scripts/inference_gate.sh <ry-binary> stubs/
 scripts/inference_mutation_test.sh <ry-binary>
+scripts/embedded_inference_gate.sh <ry-embedded-binary> stubs/
 ```
 
 The namespace audit skips packages that are not installed. Install the package
@@ -154,6 +155,11 @@ and diagnostic identities — not just counts.
   embedded snapshot must still show the pre-fix facts. If a future pin
   refreshes the embedded catalog past these fixes, that cross-check
   degrades to a warning rather than failing the job.
+- Because `--typeshed` registers stubs as user overrides and disables
+  `SpecialCallProvenance::Proven`, the `embedded-consumer` CI job also builds
+  the pinned `ry` with candidate `stubs/` vendored into
+  `crates/ry-typeshed/vendor/` and runs `scripts/embedded_inference_gate.sh`
+  over `tests/inference/embedded/` without `--typeshed`.
 
 How a schema change lands in ry first: the checker and its schema
 vocabulary live in the ry repository, so new return kinds, metadata, or

@@ -69,6 +69,33 @@ jobs:
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: scripts/inference_mutation_test.sh "$RUNNER_TEMP/ry-consumer/ry" installed-library
 
+  embedded-consumer:
+    name: Consumer (embedded SpecialCallProvenance)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read consumer revision
+        id: consumer
+        run: echo "ref=$(cat .github/ry-consumer)" >> "$GITHUB_OUTPUT"
+      - name: Check out ry source
+        uses: actions/checkout@v4
+        with:
+          repository: sims1253/ry
+          ref: ${{ steps.consumer.outputs.ref }}
+          path: ry
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ry -> target
+      - name: Vendor candidate stubs into ry
+        run: |
+          find ry/crates/ry-typeshed/vendor -mindepth 1 -maxdepth 1 ! -name SOURCE -exec rm -rf {} +
+          cp -r stubs/* ry/crates/ry-typeshed/vendor/
+      - name: Build ry with embedded candidate stubs
+        run: cargo build --locked --manifest-path ry/Cargo.toml -p ry-cli --release
+      - name: Run embedded inference gate
+        run: scripts/embedded_inference_gate.sh ry/target/release/ry stubs/
+
   generators:
     runs-on: ubuntu-latest
     steps:
