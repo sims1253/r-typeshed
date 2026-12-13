@@ -1,0 +1,16 @@
+{
+  "_comment": "Expected diagnostics per embedded inference fixture (#184), run against ry built with candidate stubs vendored into crates/ry-typeshed/vendor/ (without --typeshed).",
+  "assertion-provenance-clean": [],
+  "assertion-provenance-diag": [
+    {"code": "RY061", "severity": "error", "line": 4, "column": 3}
+  ],
+  "network-effects-clean": [],
+  "network-effects-diag": [
+    {"code": "RY124", "severity": "warning", "line": 2, "column": 11}
+  ],
+  "special-forms-clean": [],
+  "special-forms-diag": [
+    {"code": "RY040", "severity": "error", "line": 3, "column": 1}
+  ],
+  "version-drift-clean": []
+}

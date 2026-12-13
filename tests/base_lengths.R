@@ -53,6 +53,13 @@ for (pair in list(
 stopifnot(identical(base$file.exists$return$length, 'unknown'))
 stopifnot(identical(base$Sys.getenv$return$length, 'unknown'))
 stopifnot(identical(base$substring$return$length, 'unknown'))
+stopifnot(identical(base$match.arg$params, list(
+  list(name = 'arg', required = TRUE),
+  'choices',
+  list(name = 'several.ok', default = TRUE)
+)))
+stopifnot(identical(base$match.arg$return,
+                    list(mode = 'character', length = 'unknown', na = TRUE)))
 
 stopifnot(
   identical(length(round(1.234, 1:3)), 3L),
@@ -66,7 +73,9 @@ stopifnot(
   identical(length(substring('abcdef', 1:3, 2:4)), 3L),
   identical(length(substring('abcdef', 1:3)), 3L),
   identical(length(file.exists('a', c('b', 'c'))), 3L),
-  length(Sys.getenv(character(0))) > 0L
+  length(Sys.getenv(character(0))) > 0L,
+  identical(length(match.arg(c('a', 'b'), c('a', 'b', 'c'), several.ok = TRUE)), 2L),
+  is.na(match.arg(NULL, character(0)))
 )
 
 cat('file.path, sprintf, recycled-argument, and seq_len length semantics passed\n')

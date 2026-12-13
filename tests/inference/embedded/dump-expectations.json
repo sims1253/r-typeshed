@@ -1,0 +1,9 @@
+{
+  "_comment": "Expected inferred binding types per embedded dump fixture (#184), run against ry built with candidate stubs vendored into crates/ry-typeshed/vendor/ (without ry.toml typeshed override).",
+  "version-drift": {
+    "bindings": {
+      "m": "character<len=?>",
+      "r": "logical<len=1>"
+    }
+  }
+}

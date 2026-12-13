@@ -349,6 +349,22 @@
         "call": "seq_len(4)",
         "expect": { "typeof": "integer", "class": ["integer"], "length": 4, "anyNA": false }
       }
+    ],
+    "match.arg": [
+      {
+        "call": "match.arg('a', c('a', 'b'))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "match.arg(c('a', 'b'), c('a', 'b', 'c'), several.ok = TRUE)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false },
+        "note": "#181: several.ok = TRUE returns a character vector of length != 1"
+      },
+      {
+        "call": "match.arg(NULL, character(0))",
+        "expect": { "typeof": "character", "class": ["character"], "length": 1, "anyNA": true },
+        "note": "#181: NULL with empty choices returns NA_character_"
+      }
     ]
   }
 }

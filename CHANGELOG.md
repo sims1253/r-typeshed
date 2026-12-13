@@ -4,6 +4,23 @@
 
 ### Package updates
 
+- Complete export and lazydata inventories for `dplyr` 0.0.3 (283 functions,
+  6 datasets including `.data`, `starwars`, and `storms`, plus `intersect`,
+  `union`, `setdiff`, `setequal`, `symdiff`, and `if_else` with `...`),
+  `purrr` 0.0.6 (184 functions), `tidyr` 0.0.2 (70 functions, 19 lazydata
+  datasets), and `recipes` 0.0.2 (204 functions), while keeping `partial`
+  false so attaching these packages does not suppress `RY010` (#180). Verified
+  by `tests/dplyr.R`, `tests/purrr.R`, `tests/tidyr.R`, `tests/recipes.R`, and
+  `tests/inference/generics-setops-clean.R`.
+
+- Fix `base::match.arg` in `base` 0.0.42: declare the full formal list
+  `arg` (required), `choices` (optional), and `several.ok` (default), and
+  relax the return contract from unconditional `length: "1", na: false` to
+  `length: "unknown", na: true` (`several.ok = TRUE` can return length > 1,
+  and `match.arg(NULL, character(0))` returns `NA_character_`; part of #181).
+  Pinned in `examples/base.json`, `tests/base_lengths.R`,
+  `tests/inference/match-arg-clean.R`, and `tests/inference/dump-match-arg.R`.
+
 - Record `vctrs` 0.7.4 and update the inventory test pin. The exported
   functions and their formal names are unchanged.
 
@@ -143,6 +160,10 @@
 
 ### New stubs
 
+- Add `generics` 0.0.1 covering all 39 callable exports in `generics` 0.1.4
+  (including `intersect`, `union`, `setdiff`, and `setequal` with `...`),
+  recorded in `upstream-versions.json` and pinned by `tests/generics.R` (#180).
+
 - Add carrier 0.0.1 with its complete export inventory from carrier 0.4.0
   (`upstream-versions.json` moves from 0.3.0.4): `crate(.fn, ...,
   .parent_env, .error_arg, .error_call)` with only `.fn` required, and
@@ -155,6 +176,19 @@
   (exports, formals, requiredness, S3 registrations, and each `crate()`
   input path), and `carrier-clean`/`carrier-diag`/`dump-carrier` pin
   inference.
+
+### CI and tooling
+
+- Add an embedded/vendored consumer check (`scripts/embedded_inference_gate.sh`
+  and the `embedded-consumer` job in `.github/workflows/ci.yml`) that builds
+  the pinned `ry` consumer with candidate `stubs/` vendored into
+  `crates/ry-typeshed/vendor/` and runs `tests/inference/embedded/` without
+  `--typeshed` so `SpecialCallProvenance::Proven` code paths are exercised.
+  Covers special forms (`local("a") + 1L`), assertion provenance
+  (`rlang::check_bool()`), network effects (`RY124` on top-level
+  `utils::download.file()`), and candidate-stub version drift, plus a live
+  divergence witness proving `--typeshed` suppresses `SpecialCallProvenance`
+  (#184).
 
 ## [0.8.1] - 2026-12-06
 
