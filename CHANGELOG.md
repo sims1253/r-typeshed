@@ -50,6 +50,12 @@
   `tests/covr.R` now pins covr 4.1.0 and the new returns and requiredness,
   and `dump-covr` pins `base_r_exclusions()` and `instrument_packages()`.
 
+- Update the partial shiny stub to 0.0.3 for shiny 1.15.0. Add 265
+  functions and expand 12 testing, reactive and rendering signatures.
+  Preserve expression capture and injected bindings, keep `deleteFile`
+  optional in `renderImage`, and describe cache keys, event expressions,
+  dynamic dots and selected function, logical and null returns.
+
 - Record `mirai` 2.7.4 in `upstream-versions.json` (from 2.7.3); no export or
   formal changes. The flagged `everywhere`, `mirai`, and `try_mirai`
   signatures are unchanged, and `.expr` remains required: each still errors
