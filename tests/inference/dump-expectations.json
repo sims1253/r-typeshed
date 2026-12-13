@@ -200,7 +200,7 @@
   },
   "match-arg": {
     "bindings": {
-      "a": "character<len=?>",
+      "a": "character<len=1>",
       "b": "character<len=?>"
     },
     "stale_embedded": {

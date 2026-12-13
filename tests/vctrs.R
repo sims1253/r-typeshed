@@ -79,4 +79,17 @@ stopifnot(identical(vctrs::vec_rbind(!!!list(data.frame(a = 1L), data.frame(a = 
 stopifnot(identical(vctrs::vec_interleave(!!!list(1:2, 3:4)), c(1L, 3L, 2L, 4L)))
 stopifnot(identical(vctrs::vec_pany(!!!list(c(TRUE, FALSE), c(FALSE, FALSE))), c(TRUE, FALSE)))
 
-cat("vctrs 0.7.4 exports, formals, curated contracts, and dynamic-dots splices verified.\n")
+# #181: vctrs assertion provenance pilot.
+for (fn in c("vec_assert", "vec_check_size")) {
+  a <- doc$functions[[fn]]$assertion
+  stopifnot(
+    !is.null(a),
+    identical(a$subject_param, "x"),
+    identical(a$length_param, "size"),
+    identical(a$provenance$kind, "vctrs_assert"),
+    identical(unlist(a$provenance$fingerprint_params), c("arg", "call"))
+  )
+}
+stopifnot(identical(doc$functions$vec_assert$assertion$ptype_param, "ptype"))
+
+cat("vctrs 0.7.4 exports, formals, curated contracts, assertion pilots, and dynamic-dots splices verified.\n")

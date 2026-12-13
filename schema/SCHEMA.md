@@ -2,7 +2,7 @@
 
 Each JSON file describes one R package. Validate stubs with `ry typeshed validate`; the serde definitions and loader in ry's `crates/ry-typeshed/src/lib.rs` are the normative machine-readable schema.
 
-The required header fields are `schema_version`, `package`, and `version`. `functions` is also required; `partial`, `globals`, `datasets`, `s3_methods`, and [`attaches`](#attached-packages) are optional. Schema version 2 extends version 1 with declarative predicate, assertion, conditional scope, return-length, and return-mode semantics. ry versions that support only version 1 must reject version 2 instead of ignoring its semantic fields.
+The required header fields are `schema_version`, `package`, and `version`. `functions` is also required; `partial`, `provenance`, `exports_complete`, `globals`, `datasets`, `s3_methods`, `standard_packages`, and [`attaches`](#attached-packages) are optional. Schema version 2 extends version 1 with declarative predicate, assertion, conditional scope, return-length, and return-mode semantics. ry versions that support only version 1 must reject version 2 instead of ignoring its semantic fields.
 
 `partial` defaults to `false`. Set `"partial": true` on hand-authored stubs that describe only a subset of a package's exports (for example, NSE or injection metadata for a handful of functions). Consumers treat a partial stub as an open namespace: listed entries keep their full signature, return, and evaluation contracts, while unlisted symbols remain resolvable instead of triggering unbound-symbol warnings. Complete export inventories leave `partial` absent or `false`.
 
@@ -17,7 +17,7 @@ The required header fields are `schema_version`, `package`, and `version`. `func
 
 Function names map to signatures. A signature requires `params`, an ordered array of parameters, and `return`.
 
-Optional signature fields are `aliases`, `eval`, `data_mask_source`, `force`, `no_return`, `schema_effect`, `scope_effect`, `conditional_scope_effect`, `predicate`, `assertion`, `return_length`, `return_mode`, `higher_order`, `injects`, `injection`, and `source_relative_path_arg`. The last field is the zero-based index of a literal argument containing a path relative to the current source file. `no_return` defaults to false and marks a function that never returns to its caller.
+Optional signature fields are `aliases`, `eval`, `data_mask_source`, `force`, `no_return`, `schema_effect`, `scope_effect`, `conditional_scope_effect`, `predicate`, `assertion`, `return_length`, `return_mode`, `higher_order`, `injects`, `injection`, `source_relative_path_arg`, `provenance`, and `complete_params`. The `source_relative_path_arg` field is the zero-based index of a literal argument containing a path relative to the current source file. `no_return` defaults to false and marks a function that never returns to its caller. `provenance` records either a single tier string (`"authored"`, `"formals-audited"`, or `"audited"`) or a claim-specific object (`{"return": <tier>, "params": <tier>}` with at least one key) describing how the stub's claims were established; omitted entries inherit the file-level `provenance` (default `"authored"`).
 
 ### Parameters
 
@@ -94,7 +94,7 @@ contract against the installed package; the schema cannot prove runtime forcing.
 
 `predicate` declares that a scalar logical result tests `subject_param` against an R type `target`, allowing normal branch narrowing from ordinary call resolution rather than a name table. `subject_param` is a formal name, not a call-argument index: consumers must first bind actual arguments under R's exact, partial, and positional matching rules, and narrow only when the bound actual is a simple variable reference. `rlang::is_null` is the canonical null-predicate example.
 
-`assertion` declares an assertion-style helper that, when it returns normally, proves `target` for `subject_param`. `subject_param`, `allow_null_param`, and `allow_na_param` are formal names with the same R argument-binding requirement as predicates; a control weakens the fact only when its actual has been bound to that formal. To avoid claiming semantics for conventional helper names, assertions are accepted only with real provenance: `provenance` must be `{"kind": "standalone_types_check", "fingerprint_params": ["arg", "call"]}` and those parameters must exist in the signature. This is intentionally restricted to rlang's standalone `check_*` implementation shape; generic assertion metadata is not inferred from a name.
+`assertion` declares an assertion-style helper that, when it returns normally, proves `target` for `subject_param`. `subject_param`, `allow_null_param`, `allow_na_param`, `collect_param`, `length_param`, `allow_missing_param`, `ptype_param`, and `choices_param` are formal names with the same R argument-binding requirement as predicates; a control weakens or refines the fact only when its actual has been bound to that formal. To avoid claiming semantics for conventional helper names, assertions are accepted only with explicit `provenance`: `kind` must be `"standalone_types_check"` (with `fingerprint_params: ["arg", "call"]`), `"checkmate_assert"` (e.g. `fingerprint_params: ["add"]`), or `"vctrs_assert"` (e.g. `fingerprint_params: ["arg", "call"]`), and every listed fingerprint parameter must exist in the signature.
 
 ### Callbacks
 
@@ -140,10 +140,13 @@ The optional top-level `globals` object contains package data used while resolvi
 These values normally belong to the `base` stub. A user-supplied `base` stub replaces the embedded base stub wholesale, so it also controls all four global tables.
 
 Run `Rscript --vanilla scripts/gen_standard_globals.R` to refresh the base
-stub's ambient globals and mechanically inventoried base/recommended datasets.
-Generated datasets are unioned with the existing map, and existing curated
-entries are never replaced. Pass `--check` to verify that both inventories are
-current without writing the file.
+stub's ambient globals, mechanically inventoried base/recommended datasets,
+S3 method registrations, and per-package `standard_packages` ownership index
+(`exports`, `lazydata`, and `internals` across `base`, `datasets`, `grDevices`,
+`graphics`, `methods`, `stats`, and `utils`). Generated datasets are unioned
+with the existing map, and existing curated entries are never replaced. Pass
+`--check` to verify that all generated inventories are current without writing
+the file.
 
 ## Attached packages
 

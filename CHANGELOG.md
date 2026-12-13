@@ -4,6 +4,29 @@
 
 ### Package updates
 
+- Advance `.github/ry-consumer` to `cb64424b` (`ry` 0.16 schema support) and
+  document `standard_packages`, claim-specific `provenance`, and generalized
+  `checkmate_assert` / `vctrs_assert` assertions in `schema/SCHEMA.md`.
+
+- Emit the per-package `standard_packages` ownership index (`exports`,
+  `lazydata`, and `internals` across `base`, `datasets`, `grDevices`,
+  `graphics`, `methods`, `stats`, and `utils`) in `stubs/base/base.json`
+  (`0.0.43`) via `scripts/gen_standard_globals.R` (and enforce freshness in
+  `--check`), paired with `tests/inference/embedded/standard-packages-clean.R`
+  (#183).
+
+- Add `checkmate` (`0.0.2`, 14 `assert_*` functions) and `vctrs` (`0.0.5`,
+  `vec_assert` and `vec_check_size`) assertion provenance pilots using
+  `checkmate_assert` and `vctrs_assert`, pinned in `tests/checkmate.R`,
+  `tests/vctrs.R`, and `tests/inference/checkmate-vctrs-assertions-{clean,diag}.R`
+  (#181).
+
+- Add claim-specific `"provenance": {"return": "audited"}` pilot on all
+  example-audited entries in `base` (`0.0.43`, 54 functions), `mirai` (`0.0.4`,
+  `status`), and `vctrs` (`0.0.5`, 4 functions), and expand pinned return
+  examples in `examples/base.json` (+15 functions) and `examples/vctrs.json`
+  (4 functions) (#182).
+
 - Complete export and lazydata inventories for `dplyr` 0.0.3 (283 functions,
   6 datasets including `.data`, `starwars`, and `storms`, plus `intersect`,
   `union`, `setdiff`, `setequal`, `symdiff`, and `if_else` with `...`),

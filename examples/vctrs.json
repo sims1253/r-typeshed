@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "package": "vctrs",
+  "functions": {
+    "obj_is_list": [
+      {
+        "call": "vctrs::obj_is_list(list(a = 1))",
+        "expect": { "typeof": "logical", "class": ["logical"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "vctrs::obj_is_list(1:3)",
+        "expect": { "typeof": "logical", "class": ["logical"], "length": 1, "anyNA": false }
+      }
+    ],
+    "vec_size": [
+      {
+        "call": "vctrs::vec_size(1:5)",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": false }
+      },
+      {
+        "call": "vctrs::vec_size(data.frame(a = 1:3, b = 4:6))",
+        "expect": { "typeof": "integer", "class": ["integer"], "length": 1, "anyNA": false }
+      }
+    ],
+    "vec_slice": [
+      {
+        "call": "vctrs::vec_slice(c('a', 'b', 'c'), 1:2)",
+        "expect": { "typeof": "character", "class": ["character"], "length": 2, "anyNA": false }
+      }
+    ],
+    "vec_in": [
+      {
+        "call": "vctrs::vec_in(c(1L, 4L), 1:3)",
+        "expect": { "typeof": "logical", "class": ["logical"], "length": 2, "anyNA": false }
+      }
+    ]
+  }
+}
