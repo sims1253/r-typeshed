@@ -4,6 +4,9 @@
 
 ### Package updates
 
+- Record `vctrs` 0.7.4 and update the inventory test pin. The exported
+  functions and their formal names are unchanged.
+
 - Record `Matrix` 1.7-7 in `upstream-versions.json` (from 1.7.6); no
   export or formal changes. The export set, every exported function's
   formals and defaults, and the lazy datasets match 1.7.6 exactly;

@@ -55,7 +55,7 @@
   "tidyselect": "1.2.1",
   "tidyverse": "2.0.0",
   "tinytest": "1.4.3",
-  "vctrs": "0.7.3",
+  "vctrs": "0.7.4",
   "withr": "3.0.3",
   "xml2": "1.6.0",
   "zeallot": "0.2.0",

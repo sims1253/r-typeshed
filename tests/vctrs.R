@@ -6,7 +6,7 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "vctrs"
-version <- "0.7.3"
+version <- "0.7.4"
 opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
 curated <- c(
   "data_frame", "obj_is_list", "vec_in", "vec_set_union", "vec_size",
@@ -79,4 +79,4 @@ stopifnot(identical(vctrs::vec_rbind(!!!list(data.frame(a = 1L), data.frame(a = 
 stopifnot(identical(vctrs::vec_interleave(!!!list(1:2, 3:4)), c(1L, 3L, 2L, 4L)))
 stopifnot(identical(vctrs::vec_pany(!!!list(c(TRUE, FALSE), c(FALSE, FALSE))), c(TRUE, FALSE)))
 
-cat("vctrs 0.7.3 exports, formals, curated contracts, and dynamic-dots splices verified.\n")
+cat("vctrs 0.7.4 exports, formals, curated contracts, and dynamic-dots splices verified.\n")
