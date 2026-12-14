@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
+Completeness, generic/assertion contracts, and provenance release for `ry`
+0.16.0: emits the per-package `standard_packages` ownership index across all
+seven standard R packages (`base` 0.0.43, reference R 4.6.2), completes export
+and lazydata inventories for `dplyr`, `purrr`, `tidyr`, `recipes`, `bayesplot`,
+`posterior`, `brms`, `shiny`, `generics`, and `carrier`, fixes
+`base::match.arg()` formals and return length, pilots `checkmate_assert` /
+`vctrs_assert` assertion provenance and claim-specific `"audited"` provenance,
+and adds the embedded `SpecialCallProvenance` consumer CI gate.
+
 ### Package updates
 
 - Advance `.github/ry-consumer` to `cb64424b` (`ry` 0.16 schema support) and
