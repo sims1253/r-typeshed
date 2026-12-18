@@ -4,6 +4,11 @@
 
 ### Package updates
 
+- Update `purrr` (`0.0.7`, upstream 1.3.0): add the optional `.progress`
+  parameter to `compact`, `discard`, `keep`, `imodify`, `lmap`, `lmap_at`,
+  `lmap_if`, `map_if`, `modify`, `modify2`, `modify_at`, and `modify_if`,
+  and bump the inventory test pin.
+
 - Update `shiny` (`0.0.4`, upstream 1.16.0): add the optional `placeholder`
   parameter to `numericInput` and `updateNumericInput` and bump the
   inventory test pin.
