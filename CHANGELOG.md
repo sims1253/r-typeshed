@@ -4,6 +4,9 @@
 
 ### Package updates
 
+- Update `dbplyr` (`0.0.2`, upstream 2.6.1): add 191 missing exported
+  functions from `dbplyr` 2.6.1 while preserving existing curated entries.
+
 - Update `purrr` (`0.0.7`, upstream 1.3.0): add the optional `.progress`
   parameter to `compact`, `discard`, `keep`, `imodify`, `lmap`, `lmap_at`,
   `lmap_if`, `map_if`, `modify`, `modify2`, `modify_at`, and `modify_if`,
