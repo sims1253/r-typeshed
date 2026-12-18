@@ -4,6 +4,10 @@
 
 ### Package updates
 
+- Update `shiny` (`0.0.4`, upstream 1.16.0): add the optional `placeholder`
+  parameter to `numericInput` and `updateNumericInput` and bump the
+  inventory test pin.
+
 - Record `Matrix` 1.7-8 in `upstream-versions.json` (from 1.7-7) and update
   the inventory test pin; no export or formal changes.
 
