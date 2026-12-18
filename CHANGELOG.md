@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Package updates
+
+- Record `Matrix` 1.7-8 in `upstream-versions.json` (from 1.7-7) and update
+  the inventory test pin; no export or formal changes.
+
 ## [0.9.0] - 2026-12-14
 
 Completeness, generic/assertion contracts, and provenance release for `ry`
