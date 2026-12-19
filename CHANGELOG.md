@@ -4,6 +4,12 @@
 
 ### Package updates
 
+- Update `cmdstanr` (`0.0.2`, upstream 1.0.0): add the 32 missing exported
+  functions, update `cmdstan_model` and `cmdstanr_example` formals for
+  1.0.0, remove the non-exported `compile` entry (replaced by
+  `compile_stan_file`, typed as returning a length-1 non-missing character
+  path).
+
 - Update `dbplyr` (`0.0.2`, upstream 2.6.1): add 191 missing exported
   functions from `dbplyr` 2.6.1 while preserving existing curated entries.
 
