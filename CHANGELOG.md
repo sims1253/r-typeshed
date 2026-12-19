@@ -4,6 +4,9 @@
 
 ### Package updates
 
+- Record `shiny` 1.16.1 in `upstream-versions.json` (from 1.16.0) and
+  update the inventory test pin; no export or formal changes.
+
 - Update `cmdstanr` (`0.0.2`, upstream 1.0.0): add the 32 missing exported
   functions, update `cmdstan_model` and `cmdstanr_example` formals for
   1.0.0, remove the non-exported `compile` entry (replaced by
