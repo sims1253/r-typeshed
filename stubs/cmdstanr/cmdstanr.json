@@ -208,7 +208,15 @@
     "cmdstan_model": {
       "params": [
         "stan_file",
-        "..."
+        "exe_file",
+        "quiet",
+        "dir",
+        "pedantic",
+        "include_paths",
+        "user_header",
+        "cpp_options",
+        "stanc_options",
+        "force_recompile"
       ],
       "return": {
         "mode": "opaque",
@@ -240,21 +248,13 @@
     "cmdstanr_example": {
       "params": [
         "example",
-        "..."
+        "method",
+        "...",
+        "quiet",
+        "force_recompile"
       ],
       "return": {
         "mode": "opaque",
-        "length": "1",
-        "na": false
-      }
-    },
-    "compile": {
-      "params": [
-        "stan_file",
-        "..."
-      ],
-      "return": {
-        "mode": "character",
         "length": "1",
         "na": false
       }
@@ -275,9 +275,9 @@
         "force_recompile"
       ],
       "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
+        "mode": "character",
+        "length": "1",
+        "na": false
       }
     },
     "draws_to_csv": {
