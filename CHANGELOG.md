@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-20
+
+Data-revision release: updates `cmdstanr` (1.0.0), `dbplyr` (2.6.1), `purrr`
+(1.3.0), `shiny` (1.16.0 and 1.16.1), and `Matrix` (1.7-8) export and
+parameter inventories. No schema changes.
+
 ### Package updates
 
 - Record `shiny` 1.16.1 in `upstream-versions.json` (from 1.16.0) and
