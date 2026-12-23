@@ -20,7 +20,7 @@ jsonlite::write_json(mock, mock_file, auto_unbox = TRUE)
 #    version -- a bump in the source must flow to the installer verbatim.
 rendered <- env$render_pinned(jsonlite::read_json(mock_file))
 stopifnot(identical(unname(rendered[env$ci_packages == 'httr']), 'httr@9.9.9'))
-stopifnot(identical(unname(rendered[env$ci_packages == 'jsonlite']), 'jsonlite@2.0.0'))
+stopifnot(identical(unname(rendered[env$ci_packages == 'jsonlite']), 'jsonlite@2.1.0'))
 stopifnot(identical(length(rendered), length(env$ci_packages)),
           identical(names(rendered), env$ci_packages))
 
