@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Package updates
+
+- Record `jsonlite` 2.1.0 in `upstream-versions.json` (from 2.0.0) and
+  update the inventory test pin and `pinned_versions.R`; no export or
+  formal changes.
+
 ## [0.9.1] - 2026-12-20
 
 Data-revision release: updates `cmdstanr` (1.0.0), `dbplyr` (2.6.1), `purrr`
