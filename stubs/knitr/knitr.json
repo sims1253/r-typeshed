@@ -1,8 +1,20 @@
 {
   "schema_version": "2",
   "package": "knitr",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "functions": {
+    "Sweave2knitr": {
+      "params": [
+        "file",
+        "output",
+        "text"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
     "all_labels": {
       "params": [
         "..."
@@ -602,6 +614,74 @@
         "na": true
       }
     },
+    "knit2html": {
+      "params": [
+        "input",
+        "output",
+        "...",
+        "envir",
+        "text",
+        "quiet",
+        "encoding",
+        "force_v1"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
+    "knit2pandoc": {
+      "params": [
+        "input",
+        "output",
+        "tangle",
+        "text",
+        "quiet",
+        "envir",
+        "to",
+        "pandoc_wrapper",
+        "...",
+        "encoding"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
+    "knit2pdf": {
+      "params": [
+        "input",
+        "output",
+        "compiler",
+        "envir",
+        "quiet",
+        "..."
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
+    "knit2wp": {
+      "params": [
+        "input",
+        "title",
+        "...",
+        "envir",
+        "shortcode",
+        "action",
+        "postid",
+        "publish"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
     "knit_child": {
       "params": [
         "...",
@@ -740,74 +820,6 @@
         "compile",
         "interval",
         "..."
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
-    },
-    "knit2html": {
-      "params": [
-        "input",
-        "output",
-        "...",
-        "envir",
-        "text",
-        "quiet",
-        "encoding",
-        "force_v1"
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
-    },
-    "knit2pandoc": {
-      "params": [
-        "input",
-        "output",
-        "tangle",
-        "text",
-        "quiet",
-        "envir",
-        "to",
-        "pandoc_wrapper",
-        "...",
-        "encoding"
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
-    },
-    "knit2pdf": {
-      "params": [
-        "input",
-        "output",
-        "compiler",
-        "envir",
-        "quiet",
-        "..."
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
-    },
-    "knit2wp": {
-      "params": [
-        "input",
-        "title",
-        "...",
-        "envir",
-        "shortcode",
-        "action",
-        "postid",
-        "publish"
       ],
       "return": {
         "mode": "opaque",
@@ -970,10 +982,35 @@
         "na": true
       }
     },
+    "process_cache": {
+      "params": [
+        {
+          "name": "x",
+          "required": true
+        },
+        "pack",
+        "..."
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
     "purl": {
       "params": [
         "...",
         "documentation"
+      ],
+      "return": {
+        "mode": "opaque",
+        "length": "unknown",
+        "na": true
+      }
+    },
+    "quarto_profile": {
+      "params": [
+        "profile"
       ],
       "return": {
         "mode": "opaque",
@@ -1297,18 +1334,6 @@
       "params": [
         "...",
         "envir"
-      ],
-      "return": {
-        "mode": "opaque",
-        "length": "unknown",
-        "na": true
-      }
-    },
-    "Sweave2knitr": {
-      "params": [
-        "file",
-        "output",
-        "text"
       ],
       "return": {
         "mode": "opaque",
