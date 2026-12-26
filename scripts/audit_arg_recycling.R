@@ -33,8 +33,10 @@ source(local({
     file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
     if (length(file_arg)) sourced <- sub("^--file=", "", file_arg[[1L]])
   }
-  if (!is.null(sourced) && nzchar(sourced)) {
+  if (!is.null(sourced) && nzchar(sourced) && file.exists(sourced)) {
     file.path(dirname(normalizePath(sourced, mustWork = TRUE)), "common.R")
+  } else if (file.exists("common.R")) {
+    normalizePath("common.R", mustWork = TRUE)
   } else {
     file.path(normalizePath(".", mustWork = TRUE), "scripts", "common.R")
   }
