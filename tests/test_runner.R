@@ -88,6 +88,26 @@ stopifnot(identical(env$run_suite(req_opts, root = fixture), 1L))
 writeLines("cat('multi ok\\n')", file.path(fixture, "tests", "multi_drift.R"))
 stopifnot(identical(env$run_suite(req_opts, root = fixture), 0L))
 
+# 3b. Parallel (--jobs 2) and serial (--jobs 1) execution produce identical
+#     deterministic report order and exit status.
+serial_report <- file.path(fixture, "drift-serial.md")
+parallel_report <- file.path(fixture, "drift-parallel.md")
+writeLines("# Drift report", serial_report)
+writeLines("# Drift report", parallel_report)
+writeLines("cat('probe boom\\n'); quit(save = 'no', status = 1L)",
+           file.path(fixture, "tests", "fakepkg.R"))
+stopifnot(identical(
+  env$run_suite(env$parse_runner_args(c("--suite", "drift", "--jobs", "1", "--report", serial_report)), root = fixture),
+  0L
+))
+stopifnot(identical(
+  env$run_suite(env$parse_runner_args(c("--suite", "drift", "--jobs", "2", "--report", parallel_report)), root = fixture),
+  0L
+))
+stopifnot(identical(readLines(serial_report, warn = FALSE), readLines(parallel_report, warn = FALSE)))
+stopifnot(identical(env$parse_runner_args(c("--jobs=3"))$jobs, 3L))
+stopifnot(identical(env$parse_runner_args(c("-j", "4"))$jobs, 4L))
+
 # 4. Real repository classification sanity checks.
 real_req <- vapply(env$build_suite_entries("required", root), `[[`, character(1), "label")
 real_drift <- vapply(env$build_suite_entries("drift", root), `[[`, character(1), "label")

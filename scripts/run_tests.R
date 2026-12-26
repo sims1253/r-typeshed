@@ -3,7 +3,7 @@
 #
 # Usage (from the repository root):
 #   Rscript --vanilla scripts/run_tests.R [--suite required|drift|all] [--list]
-#     [--report <path>] [--log <path>]
+#     [--jobs <N>] [--report <path>] [--log <path>]
 #
 # Suites:
 #   required (default)  All top-level tests/*.R (excluding setup helpers) plus
@@ -101,8 +101,33 @@ build_suite_entries <- function(suite, root) {
        call. = FALSE)
 }
 
+default_jobs <- function() {
+  env_jobs <- Sys.getenv("RT_TYPESHED_JOBS", unset = "")
+  if (nzchar(env_jobs)) {
+    parsed <- suppressWarnings(as.integer(env_jobs))
+    if (is.na(parsed) || parsed < 1L) {
+      stop(sprintf("Invalid RT_TYPESHED_JOBS value '%s'; expected a positive integer", env_jobs),
+           call. = FALSE)
+    }
+    return(parsed)
+  }
+  if (!identical(.Platform$OS.type, "unix")) {
+    return(1L)
+  }
+  cores <- suppressWarnings(parallel::detectCores(logical = TRUE))
+  if (is.na(cores) || cores < 1L) 1L else as.integer(cores)
+}
+
+parse_jobs <- function(value) {
+  parsed <- suppressWarnings(as.integer(value))
+  if (is.na(parsed) || !identical(as.character(parsed), trimws(value)) || parsed < 1L) {
+    stop(sprintf("--jobs requires a positive integer, got '%s'", value), call. = FALSE)
+  }
+  parsed
+}
+
 parse_runner_args <- function(args) {
-  opts <- list(suite = "required", list_only = FALSE, report = NULL, log = NULL)
+  opts <- list(suite = "required", list_only = FALSE, jobs = default_jobs(), report = NULL, log = NULL)
   i <- 1L
   while (i <= length(args)) {
     arg <- args[[i]]
@@ -115,6 +140,13 @@ parse_runner_args <- function(args) {
       i <- i + 1L
     } else if (identical(arg, "--list")) {
       opts$list_only <- TRUE
+      i <- i + 1L
+    } else if (identical(arg, "--jobs") || identical(arg, "-j")) {
+      if (i == length(args)) stop("--jobs requires a value", call. = FALSE)
+      opts$jobs <- parse_jobs(args[[i + 1L]])
+      i <- i + 2L
+    } else if (startsWith(arg, "--jobs=")) {
+      opts$jobs <- parse_jobs(sub("^--jobs=", "", arg))
       i <- i + 1L
     } else if (identical(arg, "--report")) {
       if (i == length(args)) stop("--report requires a path", call. = FALSE)
@@ -131,7 +163,7 @@ parse_runner_args <- function(args) {
       opts$log <- sub("^--log=", "", arg)
       i <- i + 1L
     } else if (arg %in% c("-h", "--help")) {
-      cat("Usage: Rscript --vanilla scripts/run_tests.R [--suite required|drift|all] [--list] [--report <path>] [--log <path>]\n")
+      cat("Usage: Rscript --vanilla scripts/run_tests.R [--suite required|drift|all] [--list] [--jobs <N>] [--report <path>] [--log <path>]\n")
       quit(save = "no", status = 0L)
     } else {
       stop(sprintf("Unknown argument: %s", arg), call. = FALSE)
@@ -174,11 +206,34 @@ run_suite <- function(opts, root = find_repo_root()) {
     writeLines(character(), opts$log)
   }
 
+  jobs <- if (is.null(opts$jobs)) 1L else as.integer(opts$jobs)
+  use_parallel <- identical(.Platform$OS.type, "unix") && jobs > 1L && length(entries) > 1L
+  results <- if (use_parallel) {
+    raw_results <- parallel::mclapply(
+      entries,
+      function(entry) run_entry(entry, root, env = env),
+      mc.cores = min(jobs, length(entries)),
+      mc.preschedule = FALSE
+    )
+    Map(function(entry, res) {
+      if (is.list(res) && !is.null(res$status)) {
+        return(res)
+      }
+      msg <- if (inherits(res, "try-error")) {
+        as.character(res)
+      } else {
+        "worker process failed to return a result"
+      }
+      list(label = entry$label, status = 1L, output = msg)
+    }, entries, raw_results)
+  } else {
+    lapply(entries, function(entry) run_entry(entry, root, env = env))
+  }
+
   passed <- 0L
   failed <- character()
 
-  for (entry in entries) {
-    res <- run_entry(entry, root, env = env)
+  for (res in results) {
     ok <- identical(res$status, 0L)
 
     if (!is.null(opts$log) && length(res$output)) {
@@ -187,9 +242,9 @@ run_suite <- function(opts, root = find_repo_root()) {
 
     if (is_drift) {
       report_line <- if (ok) {
-        sprintf("- PASS %s", entry$label)
+        sprintf("- PASS %s", res$label)
       } else {
-        sprintf("- FAIL %s (drift signal, non-blocking)", entry$label)
+        sprintf("- FAIL %s (drift signal, non-blocking)", res$label)
       }
       if (!is.null(opts$report)) {
         cat(report_line, "\n", sep = "", file = opts$report, append = TRUE)
@@ -197,7 +252,7 @@ run_suite <- function(opts, root = find_repo_root()) {
       cat(report_line, "\n", sep = "")
     } else {
       status_tag <- if (ok) "PASS" else "FAIL"
-      cat(sprintf("[%s] %s\n", status_tag, entry$label))
+      cat(sprintf("[%s] %s\n", status_tag, res$label))
       if (!ok && length(res$output)) {
         cat(paste0("  ", res$output), sep = "\n")
       }
@@ -206,7 +261,7 @@ run_suite <- function(opts, root = find_repo_root()) {
     if (ok) {
       passed <- passed + 1L
     } else {
-      failed <- c(failed, entry$label)
+      failed <- c(failed, res$label)
     }
   }
 
