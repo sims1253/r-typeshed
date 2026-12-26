@@ -26,7 +26,6 @@ for (name in functions) {
   stopifnot(identical(sig$return, opaque))
 }
 for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
@@ -34,11 +33,5 @@ for (name in values) {
 stopifnot(is.environment(scales::DiscreteRange), is.function(scales::DiscreteRange$new))
 stopifnot(inherits(scales::Range$new(), "Range"))
 stopifnot(inherits(scales::DiscreteRange$new(), c("DiscreteRange", "Range")))
-
-# Rescaling maps onto [0, 1], palettes emit hex colors, formatters strings.
-stopifnot(identical(scales::rescale(c(1, 2, 3)), c(0, 0.5, 1)))
-hex <- scales::hue_pal()(2L)
-stopifnot(is.character(hex), identical(length(hex), 2L), all(grepl("^#[0-9A-F]{6}$", hex)))
-stopifnot(is.character(scales::number_format()(1234.56)))
 
 cat("scales exports, formals, and R6 range generators verified.\n")

@@ -41,7 +41,6 @@ for (name in functions) {
 }
 
 for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
 

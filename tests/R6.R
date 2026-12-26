@@ -45,7 +45,6 @@ stopifnot(identical(doc$functions$is.R6$return, logical_scalar))
 stopifnot(identical(doc$functions$is.R6Class$return, logical_scalar))
 
 # Verify registered S3 methods match the installed namespace.
-ns <- getNamespace(pkg)
 s3_tbl <- getNamespaceInfo(pkg, "S3methods")
 expected_s3 <- sort(paste(s3_tbl[, 1], s3_tbl[, 2], sep = "."))
 stub_s3 <- sort(vapply(doc$s3_methods, function(m) {

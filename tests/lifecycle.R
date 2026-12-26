@@ -85,11 +85,7 @@ for (name in functions) {
     is_optional <- has_default || p_name %in% optional_params
     stopifnot(identical(isTRUE(p$default), has_default))
     stopifnot(identical(isTRUE(p$required), !is_optional))
-    if (!is_optional) {
-      stopifnot(isTRUE(p$required))
-    } else if (has_default) {
-      stopifnot(isTRUE(p$default))
-    } else {
+    if (is_optional && !has_default) {
       # missing()-optional formal with no syntactic default: explicit
       # `default: false` metadata opts the signature into RY090 checking.
       stopifnot(identical(p$default, FALSE))

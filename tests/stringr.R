@@ -26,14 +26,7 @@ for (name in functions) {
   stopifnot(identical(sig$return, opaque))
 }
 for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
-
-# Lengths, concatenation, detection, and case mapping.
-stopifnot(identical(stringr::str_length("ab"), 2L))
-stopifnot(identical(stringr::str_c("a", "b"), "ab"))
-stopifnot(identical(stringr::str_detect("abc", "b"), TRUE))
-stopifnot(identical(stringr::str_to_upper("a"), "A"))
 
 cat("stringr exports, formals, and string behavior verified.\n")

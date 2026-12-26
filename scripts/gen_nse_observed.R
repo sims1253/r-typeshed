@@ -142,7 +142,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
       ast_substitute = FALSE,
       ast_substitute_non_label = FALSE,
       ast_substitute_label_only = FALSE,
-      ast_substitute_in_eval = FALSE,
       ast_direct_eval = FALSE,
       ast_unconditional_eval = FALSE,
       ast_conditional_only = FALSE,
@@ -157,7 +156,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
     is_primitive = is.primitive(fn),
     ast_match_call = FALSE,
     ast_match_call_eval = FALSE,
-    ast_match_call_label_only = FALSE,
     ast_match_call_delegates = list(),
     ast_sys_call = FALSE,
     ast_sys_call_capture_all = FALSE,
@@ -167,8 +165,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
   if (is.primitive(fn) || is.null(body(fn))) return(result)
 
   mc_vars <- character()
-  sub_vars <- list()
-  mc_any_non_label <- FALSE
   mc_any_eval <- FALSE
 
   extract_quoted_target <- function(rhs) {
@@ -187,13 +183,12 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
     NULL
   }
 
-  walk <- function(node, in_label = FALSE, in_cond = FALSE, in_eval = FALSE,
-                   in_quote = FALSE, in_sub = FALSE) {
+  walk <- function(node, in_label = FALSE, in_cond = FALSE) {
     if (missing(node) || is.null(node)) return(invisible())
 
     if (is.symbol(node)) {
       nm <- as.character(node)
-      if (!in_quote && !in_sub && nm %in% params) {
+      if (nm %in% params) {
         result$formals[[nm]]$ast_direct_eval <<- TRUE
         if (!in_cond) result$formals[[nm]]$ast_unconditional_eval <<- TRUE
       }
@@ -204,7 +199,7 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
       if (is.pairlist(node) || is.expression(node) || is.list(node)) {
         for (i in seq_along(node)) {
           elem <- node[[i]]
-          if (!missing(elem)) walk(elem, in_label, in_cond, in_eval, in_quote, in_sub)
+          if (!missing(elem)) walk(elem, in_label, in_cond)
         }
       }
       return(invisible())
@@ -222,7 +217,7 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
       result$s3_generic <<- node[[2L]][[1L]]
     }
 
-    # Track variable assignments from match.call() or substitute(),
+    # Track variable assignments from match.call(),
     # mc[[1L]] <- quote(pkg::fn) call delegations, and skip mc$field <- NULL
     # deletions (which drop normal arguments before forwarding to model.frame).
     if (head %in% c("<-", "=", "<<-") && length(node) == 3L) {
@@ -256,9 +251,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
                      is.call(rhs_node[[3L]]) &&
                      identical(call_head_name(rhs_node[[3L]]), "match.call")) {
             mc_vars <<- unique(c(mc_vars, lhs, as.character(rhs_node[[2L]])))
-          } else if (identical(rhs_head, "substitute") && length(rhs_node) >= 2L) {
-            hit <- params[vapply(params, function(p) expr_contains_symbol(rhs_node[[2L]], p), logical(1))]
-            if (length(hit)) sub_vars[[lhs]] <<- unique(c(sub_vars[[lhs]], hit))
           }
         }
       }
@@ -286,13 +278,12 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
           if (expr_contains_symbol(expr_arg, p)) {
             result$formals[[p]]$ast_substitute <<- TRUE
             if (!in_label) result$formals[[p]]$ast_substitute_non_label <<- TRUE
-            if (in_eval) result$formals[[p]]$ast_substitute_in_eval <<- TRUE
             if (identical(p, "...")) result$formals[["..."]]$ast_dots_captured <<- TRUE
           }
         }
       }
       if (length(node) >= 3L) {
-        walk(node[[3L]], in_label, in_cond, in_eval, in_quote, in_sub)
+        walk(node[[3L]], in_label, in_cond)
       }
       return(invisible())
     }
@@ -300,7 +291,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
     # match.call(...)
     if (identical(head, "match.call")) {
       result$ast_match_call <<- TRUE
-      if (!in_label) mc_any_non_label <<- TRUE
       return(invisible())
     }
 
@@ -350,15 +340,11 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
       }
     }
 
-    # Detect eval(mc, ...) or eval(sub_var, ...)
+    # Detect eval(mc, ...)
     if (head %in% EVAL_FUNCTIONS && length(node) >= 2L) {
       arg1 <- node[[2L]]
-      if (is.symbol(arg1)) {
-        v <- as.character(arg1)
-        if (v %in% mc_vars) mc_any_eval <<- TRUE
-        if (v %in% names(sub_vars)) {
-          for (p in sub_vars[[v]]) result$formals[[p]]$ast_substitute_in_eval <<- TRUE
-        }
+      if (is.symbol(arg1) && as.character(arg1) %in% mc_vars) {
+        mc_any_eval <<- TRUE
       }
     }
 
@@ -382,33 +368,32 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
     }
 
     next_label <- in_label || (head %in% LABEL_FUNCTIONS)
-    next_eval <- in_eval || (head %in% EVAL_FUNCTIONS)
 
     # Special conditional control-flow handling
     if (identical(head, "if") && length(node) >= 3L) {
-      walk(node[[2L]], next_label, in_cond, next_eval, in_quote, in_sub)
-      walk(node[[3L]], next_label, TRUE, next_eval, in_quote, in_sub)
-      if (length(node) >= 4L) walk(node[[4L]], next_label, TRUE, next_eval, in_quote, in_sub)
+      walk(node[[2L]], next_label, in_cond)
+      walk(node[[3L]], next_label, TRUE)
+      if (length(node) >= 4L) walk(node[[4L]], next_label, TRUE)
       return(invisible())
     }
     if (identical(head, "switch") && length(node) >= 2L) {
-      walk(node[[2L]], next_label, in_cond, next_eval, in_quote, in_sub)
+      walk(node[[2L]], next_label, in_cond)
       if (length(node) >= 3L) {
         for (i in seq.int(3L, length(node))) {
           elem <- node[[i]]
-          if (!missing(elem)) walk(elem, next_label, TRUE, next_eval, in_quote, in_sub)
+          if (!missing(elem)) walk(elem, next_label, TRUE)
         }
       }
       return(invisible())
     }
     if (head %in% c("&&", "||") && length(node) == 3L) {
-      walk(node[[2L]], next_label, in_cond, next_eval, in_quote, in_sub)
-      walk(node[[3L]], next_label, TRUE, next_eval, in_quote, in_sub)
+      walk(node[[2L]], next_label, in_cond)
+      walk(node[[3L]], next_label, TRUE)
       return(invisible())
     }
 
     if (is.call(node[[1L]])) {
-      walk(node[[1L]], next_label, in_cond, next_eval, in_quote, in_sub)
+      walk(node[[1L]], next_label, in_cond)
     }
     for (i in seq_along(node)[-1L]) {
       elem <- node[[i]]
@@ -416,7 +401,7 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
         arg_name <- names(node)[[i]] %||% ""
         arg_label <- next_label || (identical(arg_name, "call") && is.call(elem) &&
                                     identical(call_head_name(elem), "match.call"))
-        walk(elem, arg_label, in_cond, next_eval, in_quote, in_sub)
+        walk(elem, arg_label, in_cond)
       }
     }
   }
@@ -424,7 +409,6 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
   walk(body(fn))
 
   result$ast_match_call_eval <- mc_any_eval
-  result$ast_match_call_label_only <- result$ast_match_call && !mc_any_eval && !mc_any_non_label
 
   for (p in params) {
     info <- result$formals[[p]]
@@ -925,9 +909,37 @@ probe_formal_runtime <- function(fn, fn_name, formals_list, target,
 # Layer 4: Classification Engine
 # ---------------------------------------------------------------------------
 
+make_evidence <- function(...) {
+  ev <- list(
+    delayed_assign_forced = NA,
+    error_sentinel_forced = NA,
+    error_sentinel_succeeded = NA,
+    data_mask_unforced = NA,
+    forwarding_mode = NA_character_,
+    ast_substitute = FALSE,
+    ast_substitute_label_only = FALSE,
+    ast_match_call = FALSE,
+    ast_match_call_targeted = FALSE,
+    ast_sys_call = FALSE,
+    ast_missing_check = FALSE,
+    missing_argument_ok = NA,
+    conditional_forcing = FALSE,
+    dots_forwarding = FALSE,
+    s3_method_evidence = list(),
+    delegate_evidence = list(),
+    runtime_status = NA_character_
+  )
+  overrides <- list(...)
+  if (length(overrides)) {
+    stopifnot(all(names(overrides) %in% names(ev)))
+    ev[names(overrides)] <- overrides
+  }
+  ev
+}
+
 classify_formal <- function(formal_name, ast_fn, ast_formal, runtime,
                             s3_method_classes = NULL) {
-  ev <- list(
+  ev <- make_evidence(
     delayed_assign_forced = runtime$delayed_assign_forced,
     error_sentinel_forced = runtime$error_sentinel_forced,
     error_sentinel_succeeded = runtime$error_sentinel_succeeded,
@@ -943,7 +955,6 @@ classify_formal <- function(formal_name, ast_fn, ast_formal, runtime,
     conditional_forcing = isTRUE(runtime$conditional_forcing) || isTRUE(ast_formal$ast_conditional_only),
     dots_forwarding = isTRUE(ast_formal$ast_dots_forwarded),
     s3_method_evidence = if (length(s3_method_classes)) as.list(names(s3_method_classes)) else list(),
-    delegate_evidence = list(),
     runtime_status = runtime$runtime_status
   )
 
@@ -961,15 +972,12 @@ classify_formal <- function(formal_name, ast_fn, ast_formal, runtime,
   forced <- isTRUE(runtime$delayed_assign_forced) || isTRUE(runtime$error_sentinel_forced)
   unforced_ok <- !forced && isTRUE(runtime$error_sentinel_succeeded)
 
-  # 2. Label-only substitute() / match.call() exclusion:
+  # 2. Label-only substitute() exclusion:
   #    deparse(substitute(x)) where x is forced normally is normal; when x is
   #    not forced and substitute(x) is label-only, do not emit captures_promise.
   if (isTRUE(ast_formal$ast_substitute_label_only) && !isTRUE(runtime$data_mask_unforced)) {
     if (forced) return(list(classification = "normal", evidence = ev))
     return(list(classification = "unknown", evidence = ev))
-  }
-  if (isTRUE(ast_fn$ast_match_call_label_only) && forced && !isTRUE(runtime$data_mask_unforced)) {
-    return(list(classification = "normal", evidence = ev))
   }
 
   # 3. Differential runtime data-mask proof (handles base substitute/model.frame
@@ -998,23 +1006,14 @@ classify_formal <- function(formal_name, ast_fn, ast_formal, runtime,
     return(list(classification = "captures_promise", evidence = ev))
   }
 
-  # 7. Conditional forcing without capture is still normal evaluation
-  if (isTRUE(runtime$conditional_forcing) && !isTRUE(ast_formal$ast_substitute_non_label) &&
-      !isTRUE(ast_formal$ast_match_call_targeted) && !isTRUE(runtime$data_mask_unforced)) {
-    return(list(classification = "normal", evidence = ev))
-  }
-
-  # 8. Runtime observed forcing -> normal
+  # 7. Runtime observed forcing -> normal
   if (forced) {
     return(list(classification = "normal", evidence = ev))
   }
 
-  # 9. Runtime probe skipped/crashed or errored before reaching this formal:
+  # 8. Runtime probe skipped/crashed or errored before reaching this formal:
   #    fall back to AST evidence when decisive, else unknown.
   if (identical(runtime$runtime_status, "skipped_side_effect")) {
-    if (isTRUE(ast_formal$ast_substitute_non_label) || isTRUE(ast_formal$ast_dots_captured)) {
-      return(list(classification = "captures_promise", evidence = ev))
-    }
     if (isTRUE(ast_formal$ast_direct_eval) && !isTRUE(ast_formal$ast_substitute) &&
         !isTRUE(ast_formal$ast_match_call_targeted)) {
       return(list(classification = "normal", evidence = ev))
@@ -1023,7 +1022,7 @@ classify_formal <- function(formal_name, ast_fn, ast_formal, runtime,
   }
 
   if (isTRUE(ast_formal$ast_direct_eval) && !isTRUE(ast_formal$ast_substitute) &&
-      !isTRUE(ast_formal$ast_match_call_targeted) && !isTRUE(ast_fn$ast_sys_call_capture_all)) {
+      !isTRUE(ast_formal$ast_match_call_targeted)) {
     return(list(classification = "normal", evidence = ev))
   }
 
@@ -1124,20 +1123,9 @@ probe_function <- function(fn, fn_name, source_package, inspect_s3 = TRUE,
   make_forwarded_formal_entry <- function(cls_val, contributors, status, is_delegate = FALSE) {
     list(
       classification = cls_val,
-      evidence = list(
-        delayed_assign_forced = NA,
-        error_sentinel_forced = NA,
-        error_sentinel_succeeded = NA,
-        data_mask_unforced = NA,
-        forwarding_mode = NA_character_,
-        ast_substitute = FALSE,
-        ast_substitute_label_only = FALSE,
+      evidence = make_evidence(
         ast_match_call = isTRUE(ast_fn$ast_match_call),
-        ast_match_call_targeted = FALSE,
         ast_sys_call = isTRUE(ast_fn$ast_sys_call),
-        ast_missing_check = FALSE,
-        missing_argument_ok = NA,
-        conditional_forcing = FALSE,
         dots_forwarding = TRUE,
         s3_method_evidence = if (!is_delegate) as.list(names(contributors)) else list(),
         delegate_evidence = if (is_delegate) as.list(names(contributors)) else list(),
@@ -1199,25 +1187,7 @@ make_crashed_function_report <- function(fn, source_package) {
   formals_out <- setNames(lapply(params, function(...) {
     list(
       classification = "unknown",
-      evidence = list(
-        delayed_assign_forced = NA,
-        error_sentinel_forced = NA,
-        error_sentinel_succeeded = NA,
-        data_mask_unforced = NA,
-        forwarding_mode = NA_character_,
-        ast_substitute = FALSE,
-        ast_substitute_label_only = FALSE,
-        ast_match_call = FALSE,
-        ast_match_call_targeted = FALSE,
-        ast_sys_call = FALSE,
-        ast_missing_check = FALSE,
-        missing_argument_ok = NA,
-        conditional_forcing = FALSE,
-        dots_forwarding = FALSE,
-        s3_method_evidence = list(),
-        delegate_evidence = list(),
-        runtime_status = "crashed_or_timed_out"
-      )
+      evidence = make_evidence(runtime_status = "crashed_or_timed_out")
     )
   }), params)
   list(
@@ -1560,34 +1530,27 @@ canonicalize_path <- function(path, max_hops = 20L) {
     cur <- file.path(getwd(), cur)
   }
   cur <- collapse_dot_segments(gsub("\\\\", "/", cur))
-  for (hop in seq_len(max_hops)) {
-    link_target <- tryCatch(Sys.readlink(cur), error = function(e) "")
-    if (length(link_target) == 1L && !is.na(link_target) && nzchar(link_target)) {
-      if (!grepl("^(/|[A-Za-z]:[/\\\\])", link_target)) {
-        link_target <- file.path(dirname(cur), link_target)
+  resolve_links <- function(p) {
+    for (hop in seq_len(max_hops)) {
+      link_target <- tryCatch(Sys.readlink(p), error = function(e) "")
+      if (length(link_target) == 1L && !is.na(link_target) && nzchar(link_target)) {
+        if (!grepl("^(/|[A-Za-z]:[/\\\\])", link_target)) {
+          link_target <- file.path(dirname(p), link_target)
+        }
+        p <- collapse_dot_segments(gsub("\\\\", "/", link_target))
+        next
       }
-      cur <- collapse_dot_segments(gsub("\\\\", "/", link_target))
-      next
+      break
     }
-    break
+    p
   }
+  cur <- resolve_links(cur)
   suffix <- character()
   while (!file.exists(cur)) {
     parent <- dirname(cur)
     if (identical(parent, cur)) break
     suffix <- c(basename(cur), suffix)
-    cur <- parent
-    for (hop in seq_len(max_hops)) {
-      link_target <- tryCatch(Sys.readlink(cur), error = function(e) "")
-      if (length(link_target) == 1L && !is.na(link_target) && nzchar(link_target)) {
-        if (!grepl("^(/|[A-Za-z]:[/\\\\])", link_target)) {
-          link_target <- file.path(dirname(cur), link_target)
-        }
-        cur <- collapse_dot_segments(gsub("\\\\", "/", link_target))
-        next
-      }
-      break
-    }
+    cur <- resolve_links(parent)
   }
   base_norm <- normalizePath(cur, winslash = "/", mustWork = FALSE)
   if (length(suffix) == 0L) return(collapse_dot_segments(base_norm))

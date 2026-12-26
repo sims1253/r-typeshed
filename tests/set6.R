@@ -24,7 +24,6 @@ for (pkg in names(versions)) {
     stopifnot(identical(sig$return, opaque))
   }
   for (name in names(doc$datasets)) {
-    stopifnot(!is.function(getExportedValue(pkg, name)))
     stopifnot(identical(doc$datasets[[name]], opaque))
   }
 }

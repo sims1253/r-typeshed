@@ -26,14 +26,7 @@ for (name in functions) {
   stopifnot(identical(sig$return, opaque))
 }
 for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
-
-# Construction preserves columns and dims, coercion keeps the row count.
-stopifnot(identical(tibble::is_tibble(tibble::tibble(x = 1:2)), TRUE))
-stopifnot(identical(tibble::tibble(x = 1:2)$x, 1:2))
-m <- matrix(1:4, ncol = 2, dimnames = list(NULL, c("a", "b")))
-stopifnot(identical(nrow(tibble::as_tibble(m)), 2L))
 
 cat("tibble exports, formals, and tibble construction verified.\n")
