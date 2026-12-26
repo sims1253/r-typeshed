@@ -5,36 +5,18 @@ root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "covr"
 version <- "4.1.0"
 
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-stopifnot(!isTRUE(doc$partial))
-
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(setequal(names(doc$datasets), values))
-
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  param_names <- vapply(sig$params, function(p) {
-    if (is.character(p)) p else p$name
-  }, character(1))
-  expected_params <- names(formals(getExportedValue(pkg, name)))
-  if (is.null(expected_params)) expected_params <- character(0)
-  stopifnot(identical(param_names, expected_params))
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+doc <- verify_package_inventory(
+  root, pkg, version,
+  check_partial = TRUE,
+  allow_structured_params = TRUE,
+  check_opaque_functions = FALSE,
+  check_opaque_datasets = FALSE,
+  check_s3_methods = TRUE
+)
 
 # Verify formals after `...` are preserved on package_coverage().
-pc_params <- vapply(doc$functions$package_coverage$params, function(p) {
-  if (is.character(p)) p else p$name
-}, character(1))
+pc_params <- extract_param_names(doc$functions$package_coverage$params)
 stopifnot(identical(tail(pc_params, 3L), c("...", "allow_failures", "show_code_output")))
 # package_coverage(combine_types = FALSE) returns class "coverages", so do not
 # claim unconditional class "coverage".
@@ -65,29 +47,17 @@ for (fn in c("instrument_packages", "local_instrumented_packages")) {
 }
 stopifnot(identical(ret_head("uninstrument_base_r"), list(mode = "null", length = "0", na = FALSE)))
 stopifnot(identical(doc$functions$uninstrument_packages$return, "arg0"))
-for (name in c("base_r_code_coverage", "base_r_compiled_coverage", "instrument_base_r",
-               "instrument_packages", "local_instrumented_packages", "trace_coverage",
-               "uninstrument_base_r", "uninstrument_packages")) {
-  fmls <- formals(getExportedValue(pkg, name))
-  no_default <- vapply(fmls, function(f) identical(f, quote(expr = )), logical(1))
-  required <- vapply(doc$functions[[name]]$params, function(p) {
-    is.list(p) && isTRUE(p$required)
-  }, logical(1))
-  stopifnot(identical(unname(required), unname(no_default)))
-}
+verify_required_no_default(
+  pkg, doc,
+  c("base_r_code_coverage", "base_r_compiled_coverage", "instrument_base_r",
+    "instrument_packages", "local_instrumented_packages", "trace_coverage",
+    "uninstrument_base_r", "uninstrument_packages")
+)
 
 stopifnot(identical(
   doc$datasets$colorblind_palette,
   list(mode = "character", length = "3", na = FALSE)
 ))
-
-# Verify S3 methods match the installed NAMESPACE registrations.
-s3_ns <- getNamespaceInfo(pkg, "S3methods")
-expected_s3 <- paste0(s3_ns[, 1], ".", s3_ns[, 2])
-declared_s3 <- vapply(doc$s3_methods, function(m) {
-  paste0(m$generic, ".", m$class)
-}, character(1))
-stopifnot(setequal(declared_s3, expected_s3))
 
 # Runtime witnesses against live covr 4.1.0.
 stopifnot(identical(typeof(covr::in_covr()), "logical"),

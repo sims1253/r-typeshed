@@ -148,13 +148,10 @@ and diagnostic identities — not just counts.
   plants a library whose `dplyr` exports only `select`, shows that it
   turns `box-installed-namespace-clean.R` into an `RY010` when ry may
   read libraries, and requires the gate to stay green.
-- The gate proves the candidate stubs supplied each fact two ways: the
+- The gate proves the candidate stubs supplied each fact via the
   `--typeshed` override (plus the `ry.toml` override for `dump-types`)
-  selects the candidate tree, and a stale-embedded cross-check re-runs
-  the dump fixtures with no override, where the release binary's older
-  embedded snapshot must still show the pre-fix facts. If a future pin
-  refreshes the embedded catalog past these fixes, that cross-check
-  degrades to a warning rather than failing the job.
+  paired with `scripts/inference_mutation_test.sh`, which mutates a copy
+  of the candidate tree and asserts the gate fails.
 - Because `--typeshed` registers stubs as user overrides and disables
   `SpecialCallProvenance::Proven`, the `embedded-consumer` CI job also builds
   the pinned `ry` with candidate `stubs/` vendored into
@@ -168,7 +165,7 @@ adopts the new vocabulary in stubs, and the pin in
 `.github/ry-consumer` advances to the ry revision whose release notes
 cover the change. The inference corpus only uses vocabulary the pinned
 ry understands; when the pin advances, extend the fixtures to the newly
-supported semantics and refresh any stale-embedded expectations.
+supported semantics.
 
 Intentionally uncovered: precise recycling rules the schema cannot
 express (densities stay `unknown` rather than claiming a rule), S3

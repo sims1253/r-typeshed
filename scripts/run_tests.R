@@ -24,14 +24,15 @@ BASE_PRIORITY_PACKAGES <- c(
   "tools", "utils"
 )
 
-find_repo_root <- function() {
+source(local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-  if (length(file_arg)) {
-    script <- normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)
-    return(dirname(dirname(script)))
+  root <- if (length(file_arg)) {
+    dirname(dirname(normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)))
+  } else {
+    normalizePath(".", mustWork = TRUE)
   }
-  normalizePath(".", mustWork = TRUE)
-}
+  file.path(root, "scripts", "common.R")
+}), local = TRUE)
 
 discover_required_tests <- function(root) {
   tests_dir <- file.path(root, "tests")

@@ -4,7 +4,7 @@ args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "data.table"
 version <- "1.18.6.1"
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
+source(file.path(root, "tests", "helpers", "inventory.R"))
 # Constructors that always return exactly c("data.table", "data.frame")
 # are typed as one, so a consumer can scope `dt[val > 1]` to the table's
 # columns. The rest stay opaque: fread(data.table = FALSE) returns a
@@ -37,41 +37,18 @@ quoted <- c(
   list(substitute2 = list(expr = "quoted_expression"))
 )
 
-# The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
-# behavioral export/formal checks even when CRAN has moved past this
-# recorded reference version; the required generators job never sets it.
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-# data.table ships no lazy data at this version -- its only exported
-# non-function values are the [.data.table frame symbols (.SD, .BY,
-# .N, .I, .GRP, .NGRP, .ROW, .EACHI), .Last.updated, and the three S4
-# class values below -- but lazy datasets resolve through :: without
-# appearing in the namespace export list (scripts/audit_typeshed.R
-# resolves them the same way), so the value inventory unions the
-# lazy-data database anyway. A future upstream flip cannot then widen
-# the :: surface silently.
-lazydata <- asNamespace(pkg)$.__NAMESPACE__.$lazydata
-datasets <- setdiff(ls(lazydata, all.names = TRUE), functions)
-values <- union(values, datasets)
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(setequal(names(doc$datasets), values))
-for (name in functions) {
+# data.table ships no lazy data at this version, but unioning lazydata keeps
+# a future upstream flip from widening the :: surface silently.
+doc <- verify_package_inventory(
+  root, pkg, version,
+  include_lazydata = TRUE,
+  check_opaque_functions = FALSE
+)
+for (name in names(doc$functions)) {
   sig <- doc$functions[[name]]
-  stopifnot(identical(sig$params, as.list(names(formals(getExportedValue(pkg, name))))))
-  expected <- if (name %in% constructors) table else opaque
+  expected <- if (name %in% constructors) table else OPAQUE_RETURN
   stopifnot(identical(sig$return, expected))
   stopifnot(identical(sig$eval, quoted[[name]]))
-}
-for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
-  stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
 # The inventory claims no [.data.table semantics beyond name/formal

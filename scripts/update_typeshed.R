@@ -1,5 +1,15 @@
 #!/usr/bin/env Rscript
 
+source(local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  root <- if (length(file_arg)) {
+    dirname(dirname(normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)))
+  } else {
+    normalizePath(".", mustWork = TRUE)
+  }
+  file.path(root, "scripts", "common.R")
+}), local = TRUE)
+
 valid_package <- function(package) {
   length(package) == 1L && !is.na(package) && grepl("^[A-Za-z][A-Za-z0-9.]*$", package) && !endsWith(package, ".")
 }
@@ -28,21 +38,6 @@ upstream_versions <- function(packages) {
     unname(index[package, "Version"])
   })
   setNames(versions, packages)[!vapply(versions, is.null, logical(1))]
-}
-
-# upstream-versions.json carries a mix of spellings: inventories record the
-# dot-normalized as.character(packageVersion()) form at curation time
-# (RColorBrewer 1.1.3), while the scheduled update step commits CRAN's
-# canonical string from the plan matrix, which spells some versions with
-# dashes (survival 3.8-11, zoo 1.9-0). Comparisons therefore go through
-# package_version so a spelling difference never registers as a change;
-# values that do not parse as versions fall back to exact string comparison,
-# and NA or a missing side is never the same version.
-same_version <- function(a, b) {
-  if (length(a) != 1L || length(b) != 1L || is.na(a) || is.na(b)) return(FALSE)
-  parsed <- tryCatch(list(package_version(a), package_version(b)), error = function(error) NULL)
-  if (is.null(parsed)) return(identical(a, b))
-  identical(parsed[[1]], parsed[[2]])
 }
 
 changed_packages <- function(previous, current) {
@@ -122,16 +117,12 @@ merge_draft <- function(curated, draft) {
   curated
 }
 
-parameter_names <- function(signature) {
-  vapply(signature$params, function(param) if (is.character(param)) param else param$name, character(1))
-}
-
 signature_changes <- function(curated, draft) {
   shared <- intersect(names(curated$functions), names(draft$functions))
   shared[!vapply(shared, function(name) {
     old <- curated$functions[[name]]
     new <- draft$functions[[name]]
-    if (!identical(parameter_names(old), parameter_names(new))) return(FALSE)
+    if (!identical(extract_param_names(old$params), extract_param_names(new$params))) return(FALSE)
     all(vapply(seq_along(old$params), function(i) {
       param <- old$params[[i]]
       if (is.character(param) || is.null(param$required)) return(TRUE)
@@ -205,7 +196,7 @@ prepare_package <- function(package, root, report, expected_version = NULL) {
       removed <- setdiff(names(previous$functions), names(draft$functions))
       updated <- merge_draft(previous, draft)
       lines <- c(lines, sprintf("Added %d missing exported functions. Existing entries and metadata are preserved.", length(added)), "", "Signatures requiring review (not overwritten):")
-      for (name in changed) lines <- c(lines, sprintf("- `%s`: (%s) → (%s); review required/default flags too", name, paste(parameter_names(previous$functions[[name]]), collapse = ", "), paste(parameter_names(draft$functions[[name]]), collapse = ", ")))
+      for (name in changed) lines <- c(lines, sprintf("- `%s`: (%s) → (%s); review required/default flags too", name, paste(extract_param_names(previous$functions[[name]]$params), collapse = ", "), paste(extract_param_names(draft$functions[[name]]$params), collapse = ", ")))
       if (!length(changed)) lines <- c(lines, "- No formal-name or declared-requiredness changes detected.")
       if (length(removed)) lines <- c(lines, "", "Curated entries absent from the exported-function inventory (retained):", paste0("- `", removed, "`"))
     }

@@ -3,29 +3,17 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 source(file.path(root, "scripts", "param_optionality.R"))
+source(file.path(root, "tests", "helpers", "inventory.R"))
 pkg <- "lifecycle"
 version <- "1.0.5"
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
 null_ret <- list(mode = "null", length = "0", na = FALSE)
 
-# The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
-# behavioral export/formal checks even when CRAN has moved past this
-# recorded reference version; the required generators job never sets it.
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(setequal(names(doc$datasets), values))
-
-param_names <- function(params) {
-  vapply(params, function(p) if (is.character(p)) p else p$name, character(1))
-}
+doc <- verify_package_inventory(
+  root, pkg, version,
+  check_formals = FALSE,
+  check_opaque_functions = FALSE
+)
+functions <- names(doc$functions)
 
 curated_returns <- list(
   badge = list(mode = "character", length = "1", na = FALSE),
@@ -67,7 +55,7 @@ for (name in functions) {
   fm <- formals(fn)
   actual_names <- names(fm)
   if (is.null(actual_names)) actual_names <- character()
-  stopifnot(identical(param_names(sig$params), actual_names))
+  stopifnot(identical(extract_param_names(sig$params), actual_names))
 
   optional_params <- union(
     missing_optional_params(fn, setdiff(actual_names, "...")),
@@ -92,13 +80,8 @@ for (name in functions) {
     }
   }
 
-  expected_return <- if (name %in% names(curated_returns)) curated_returns[[name]] else opaque
+  expected_return <- if (name %in% names(curated_returns)) curated_returns[[name]] else OPAQUE_RETURN
   stopifnot(identical(sig$return, expected_return))
-}
-
-for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
-  stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
 # Verify registered S3 methods match the installed namespace.
@@ -108,7 +91,7 @@ for (i in seq_len(nrow(s3_mat))) {
   m <- doc$s3_methods[[i]]
   stopifnot(identical(m$generic, s3_mat[i, 1L]), identical(m$class, s3_mat[i, 2L]))
   fn <- get(s3_mat[i, 3L], envir = asNamespace(pkg), inherits = FALSE)
-  stopifnot(identical(param_names(m$params), names(formals(fn))))
+  stopifnot(identical(extract_param_names(m$params), names(formals(fn))))
 }
 
 # Verify no_return and injection metadata.

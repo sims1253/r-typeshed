@@ -4,40 +4,14 @@ args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "curl"
 version <- "8.3.0"
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
-
-# The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
-# behavioral export/formal checks even when CRAN has moved past this
-# recorded reference version; the required generators job never sets it.
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(setequal(names(doc$datasets), values))
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  if (name == "curl_ready") {
-    # R_curl_ready returns Rf_ScalarLogical(is_ready(req)).
-    stopifnot(
-      identical(formals(curl::curl_ready), as.pairlist(alist(con = ))),
-      identical(sig$params, list(list(name = "con", required = TRUE))),
-      identical(sig$return, list(mode = "logical", length = "1", na = FALSE))
-    )
-    next
-  }
-  stopifnot(identical(sig$params, as.list(names(formals(getExportedValue(pkg, name))))))
-  stopifnot(identical(sig$return, opaque))
-}
-for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
-  stopifnot(identical(doc$datasets[[name]], opaque))
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+doc <- verify_package_inventory(root, pkg, version, curated = "curl_ready")
+# R_curl_ready returns Rf_ScalarLogical(is_ready(req)).
+stopifnot(
+  identical(formals(curl::curl_ready), as.pairlist(alist(con = ))),
+  identical(doc$functions$curl_ready$params, list(list(name = "con", required = TRUE))),
+  identical(doc$functions$curl_ready$return, list(mode = "logical", length = "1", na = FALSE))
+)
 
 # URL parsing, escaping, handle construction, and the option catalog are
 # purely local: none of these spot-checks opens a connection, so the

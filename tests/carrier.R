@@ -5,35 +5,16 @@ root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "carrier"
 version <- "0.4.0"
 
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-stopifnot(!isTRUE(doc$partial))
-
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(identical(setdiff(exports, functions), character(0)))
-stopifnot(is.null(doc$datasets))
-
-param_name <- function(p) if (is.character(p)) p else p$name
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  param_names <- vapply(sig$params, param_name, character(1))
-  expected_params <- names(formals(getExportedValue(pkg, name)))
-  stopifnot(identical(param_names, expected_params))
-  # Exactly the formals without a default are declared required.
-  required <- vapply(sig$params, function(p) is.list(p) && isTRUE(p$required), logical(1))
-  no_default <- vapply(formals(getExportedValue(pkg, name)), function(f) {
-    identical(f, quote(expr = ))
-  }, logical(1))
-  no_default[names(no_default) == "..."] <- FALSE
-  stopifnot(identical(unname(required), unname(no_default)))
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+doc <- verify_package_inventory(
+  root, pkg, version,
+  check_partial = TRUE,
+  expect_no_datasets = TRUE,
+  allow_structured_params = TRUE,
+  check_opaque_functions = FALSE,
+  check_required_no_default = TRUE,
+  check_s3_methods = TRUE
+)
 
 # Verify curated returns.
 crate_ret <- doc$functions$crate$return
@@ -42,14 +23,6 @@ stopifnot(identical(crate_ret$mode, "function"), identical(crate_ret$length, "1"
 is_crate_ret <- doc$functions$is_crate$return
 stopifnot(identical(is_crate_ret$mode, "logical"), identical(is_crate_ret$length, "1"),
           identical(is_crate_ret$na, FALSE))
-
-# Verify S3 methods match the installed NAMESPACE registrations.
-s3_ns <- getNamespaceInfo(pkg, "S3methods")
-expected_s3 <- paste0(s3_ns[, 1], ".", s3_ns[, 2])
-declared_s3 <- vapply(doc$s3_methods, function(m) {
-  paste0(m$generic, ".", m$class)
-}, character(1))
-stopifnot(setequal(declared_s3, expected_s3))
 
 # Runtime witnesses: every crate() input path returns a length-1 closure of
 # class "crate", and print.crate() returns its argument invisibly.

@@ -16,16 +16,15 @@ if (!requireNamespace("jsonlite", quietly = TRUE)) {
   stop("audit_arg_recycling.R requires jsonlite", call. = FALSE)
 }
 
-BASE_SEARCH_PACKAGES <- c("base", "stats", "utils", "graphics", "grDevices", "methods")
-
-find_repo_root <- function() {
+source(local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-  if (length(file_arg)) {
-    script <- normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)
-    return(dirname(dirname(script)))
+  root <- if (length(file_arg)) {
+    dirname(dirname(normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)))
+  } else {
+    normalizePath(".", mustWork = TRUE)
   }
-  normalizePath(".", mustWork = TRUE)
-}
+  file.path(root, "scripts", "common.R")
+}), local = TRUE)
 
 find_base_function <- function(name) {
   for (pkg in BASE_SEARCH_PACKAGES) {
