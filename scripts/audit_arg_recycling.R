@@ -206,7 +206,6 @@ probe_function_recycling <- function(label, fn, len_spec, target_formal) {
     unnamed_baseline <- build_dots_baseline(fm, baseline)
     for (probe in DOTS_PROBES) {
       if (isTRUE(probe$unnamed)) {
-        if (is.null(unnamed_baseline)) next
         call_args <- c(unnamed_baseline, probe$args)
       } else {
         if (".__probe__" %in% fnames) next

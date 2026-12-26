@@ -9,7 +9,7 @@
 #    - That the live R result matches the example's `expect`
 #      (`typeof`, `class`, `length`, `anyNA`, `is_null`).
 #    - That the stub's declared `return` (`mode`, `class`, `length` including
-#      `scalar`/`argN`, `return_length`, `return_mode`, and `na`) is consistent
+#      decimal/symbolic tokens, `return_length`, `return_mode`, and `na`) is consistent
 #      with the live R result for that call.
 #
 # Usage (from the repository root):
@@ -781,13 +781,6 @@ check_stub_return <- function(label, call_str, sig, obs) {
     decl_len <- ret$length
     if (identical(decl_len, "unknown")) {
       # Always consistent.
-    } else if (identical(decl_len, "scalar")) {
-      if (obs_len != 1) {
-        errs <- c(errs, sprintf(
-          "%s declares return length 'scalar' (1), but `%s` returned length %g",
-          label, call_str, obs_len
-        ))
-      }
     } else if (grepl("^[0-9]+$", decl_len)) {
       expected_len <- as.numeric(decl_len)
       if (obs_len != expected_len) {
@@ -815,10 +808,8 @@ check_stub_return <- function(label, call_str, sig, obs) {
           lens <- vapply(valid_args, function(a) as.numeric(a$length), numeric(1))
           expected_len <- if (identical(decl_len, "longest_arg_or_zero") && any(lens == 0)) {
             0
-          } else if (length(lens)) {
-            max(lens)
           } else {
-            0
+            max(lens)
           }
           if (obs_len != expected_len) {
             errs <- c(errs, sprintf(

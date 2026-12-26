@@ -136,16 +136,6 @@ parse_arg_length_index <- function(length_spec) {
   as.integer(sub("^arg", "", length_spec))
 }
 
-# Extract the ordered parameter names from a stub function signature.
-stub_param_names <- function(sig) {
-  if (is.null(sig) || is.null(sig$params) || !length(sig$params)) {
-    return(character())
-  }
-  vapply(sig$params, function(p) {
-    if (is.character(p)) p[[1L]] else as.character(p$name)[[1L]]
-  }, character(1))
-}
-
 # Return TRUE if `var_name` appears as an assignment target (<-, =, <<-) or
 # for-loop variable anywhere in `expr`, so we skip exit-time argN measurement
 # for functions that mutate their local parameter binding (e.g. base::rank).
@@ -263,8 +253,7 @@ new_trace_session <- function(envir,
         NULL
       }
       if (!is.function(fn_obj) || !identical(typeof(fn_obj), "closure")) next
-      live_fmls <- names(formals(fn_obj))
-      pnames <- if (length(live_fmls)) live_fmls else stub_param_names(sig)
+      pnames <- names(formals(fn_obj))
       pos <- arg_idx + 1L
       if (pos < 1L || pos > length(pnames)) next
       pname <- pnames[[pos]]
@@ -546,6 +535,62 @@ new_trace_session <- function(envir,
   invisible(NULL)
 }
 
+.with_trace_sandbox <- function(prefix, fn) {
+  work_dir <- tempfile(prefix)
+  dir.create(work_dir, recursive = TRUE)
+  old_wd <- getwd()
+  grDevices::pdf(file = NULL)
+  on.exit({
+    tryCatch(grDevices::dev.off(), error = function(e) NULL)
+    setwd(old_wd)
+    unlink(work_dir, recursive = TRUE)
+  }, add = TRUE)
+  fn(work_dir)
+}
+
+.eval_r_file_silently <- function(path, envir, activate = NULL, deactivate = NULL) {
+  tryCatch({
+    invisible(utils::capture.output(
+      invisible(utils::capture.output(
+        suppressMessages(suppressWarnings(
+          .eval_r_file_under_trace(
+            path,
+            envir = envir,
+            activate = activate,
+            deactivate = deactivate
+          )
+        )),
+        type = "output"
+      )),
+      type = "message"
+    ))
+    NULL
+  }, error = function(e) conditionMessage(e))
+}
+
+.run_r_files_in_dir <- function(files, work_dir, activate = NULL, deactivate = NULL) {
+  setwd(work_dir)
+  files_ok <- 0L
+  files_failed <- 0L
+  errors <- list()
+  for (path in files) {
+    run_env <- new.env(parent = globalenv())
+    err <- .eval_r_file_silently(path, envir = run_env, activate = activate, deactivate = deactivate)
+    if (is.null(err)) {
+      files_ok <- files_ok + 1L
+    } else {
+      files_failed <- files_failed + 1L
+      errors[[basename(path)]] <- err
+    }
+  }
+  list(
+    files_total = length(files),
+    files_ok = files_ok,
+    files_failed = files_failed,
+    errors = errors
+  )
+}
+
 # Run installed Rd examples for a package in globalenv() (standard
 # utils::example(local = FALSE) semantics) with post-topic cleanup.
 run_package_examples <- function(pkg, topics = NULL, activate = NULL, deactivate = NULL) {
@@ -559,55 +604,36 @@ run_package_examples <- function(pkg, topics = NULL, activate = NULL, deactivate
   topics_failed <- 0L
   errors <- list()
 
-  work_dir <- tempfile("r-typeshed-ex-")
-  dir.create(work_dir, recursive = TRUE)
-  old_wd <- getwd()
-  grDevices::pdf(file = NULL)
-  on.exit({
-    tryCatch(grDevices::dev.off(), error = function(e) NULL)
-    setwd(old_wd)
-    unlink(work_dir, recursive = TRUE)
-  }, add = TRUE)
-  setwd(work_dir)
-
-  for (nm in topic_names) {
-    ex_file <- tempfile(pattern = "ex-", fileext = ".R", tmpdir = work_dir)
-    tools::Rd2ex(db[[nm]], out = ex_file, commentDontrun = TRUE, commentDonttest = TRUE)
-    if (!file.exists(ex_file) || file.info(ex_file)$size == 0L) {
+  .with_trace_sandbox("r-typeshed-ex-", function(work_dir) {
+    setwd(work_dir)
+    for (nm in topic_names) {
+      ex_file <- tempfile(pattern = "ex-", fileext = ".R", tmpdir = work_dir)
+      tools::Rd2ex(db[[nm]], out = ex_file, commentDontrun = TRUE, commentDonttest = TRUE)
+      if (!file.exists(ex_file) || file.info(ex_file)$size == 0L) {
+        unlink(ex_file)
+        next
+      }
+      topics_run <<- topics_run + 1L
+      before_globals <- ls(globalenv(), all.names = TRUE)
+      err <- .eval_r_file_silently(
+        ex_file,
+        envir = globalenv(),
+        activate = activate,
+        deactivate = deactivate
+      )
+      added_globals <- setdiff(ls(globalenv(), all.names = TRUE), before_globals)
+      if (length(added_globals)) {
+        rm(list = added_globals, envir = globalenv())
+      }
       unlink(ex_file)
-      next
+      if (is.null(err)) {
+        topics_ok <<- topics_ok + 1L
+      } else {
+        topics_failed <<- topics_failed + 1L
+        errors[[nm]] <<- err
+      }
     }
-    topics_run <- topics_run + 1L
-    before_globals <- ls(globalenv(), all.names = TRUE)
-    err <- tryCatch({
-      invisible(utils::capture.output(
-        invisible(utils::capture.output(
-          suppressMessages(suppressWarnings(
-            .eval_r_file_under_trace(
-              ex_file,
-              envir = globalenv(),
-              activate = activate,
-              deactivate = deactivate
-            )
-          )),
-          type = "output"
-        )),
-        type = "message"
-      ))
-      NULL
-    }, error = function(e) conditionMessage(e))
-    added_globals <- setdiff(ls(globalenv(), all.names = TRUE), before_globals)
-    if (length(added_globals)) {
-      rm(list = added_globals, envir = globalenv())
-    }
-    unlink(ex_file)
-    if (is.null(err)) {
-      topics_ok <- topics_ok + 1L
-    } else {
-      topics_failed <- topics_failed + 1L
-      errors[[nm]] <- err
-    }
-  }
+  })
 
   list(
     topics_total = length(topic_names),
@@ -632,56 +658,11 @@ run_package_tests <- function(pkg, test_dir = NULL, activate = NULL, deactivate 
     return(list(files_total = 0L, files_ok = 0L, files_failed = 0L, errors = list()))
   }
 
-  work_dir <- tempfile("r-typeshed-tests-")
-  dir.create(work_dir, recursive = TRUE)
-  old_wd <- getwd()
-  grDevices::pdf(file = NULL)
-  on.exit({
-    tryCatch(grDevices::dev.off(), error = function(e) NULL)
-    setwd(old_wd)
-    unlink(work_dir, recursive = TRUE)
-  }, add = TRUE)
-
-  file.copy(entries, work_dir, recursive = TRUE)
-  files <- sort(list.files(work_dir, pattern = "[.][Rr]$", full.names = TRUE))
-  setwd(work_dir)
-
-  files_ok <- 0L
-  files_failed <- 0L
-  errors <- list()
-  for (path in files) {
-    run_env <- new.env(parent = globalenv())
-    err <- tryCatch({
-      invisible(utils::capture.output(
-        invisible(utils::capture.output(
-          suppressMessages(suppressWarnings(
-            .eval_r_file_under_trace(
-              path,
-              envir = run_env,
-              activate = activate,
-              deactivate = deactivate
-            )
-          )),
-          type = "output"
-        )),
-        type = "message"
-      ))
-      NULL
-    }, error = function(e) conditionMessage(e))
-    if (is.null(err)) {
-      files_ok <- files_ok + 1L
-    } else {
-      files_failed <- files_failed + 1L
-      errors[[basename(path)]] <- err
-    }
-  }
-
-  list(
-    files_total = length(files),
-    files_ok = files_ok,
-    files_failed = files_failed,
-    errors = errors
-  )
+  .with_trace_sandbox("r-typeshed-tests-", function(work_dir) {
+    file.copy(entries, work_dir, recursive = TRUE)
+    files <- sort(list.files(work_dir, pattern = "[.][Rr]$", full.names = TRUE))
+    .run_r_files_in_dir(files, work_dir, activate = activate, deactivate = deactivate)
+  })
 }
 
 # Run arbitrary R scripts in isolated environments.
@@ -690,54 +671,9 @@ run_custom_scripts <- function(scripts, activate = NULL, deactivate = NULL) {
     return(list(files_total = 0L, files_ok = 0L, files_failed = 0L, errors = list()))
   }
   resolved <- normalizePath(scripts, mustWork = TRUE)
-  files_ok <- 0L
-  files_failed <- 0L
-  errors <- list()
-
-  work_dir <- tempfile("r-typeshed-scr-")
-  dir.create(work_dir, recursive = TRUE)
-  old_wd <- getwd()
-  grDevices::pdf(file = NULL)
-  on.exit({
-    tryCatch(grDevices::dev.off(), error = function(e) NULL)
-    setwd(old_wd)
-    unlink(work_dir, recursive = TRUE)
-  }, add = TRUE)
-  setwd(work_dir)
-
-  for (path in resolved) {
-    run_env <- new.env(parent = globalenv())
-    err <- tryCatch({
-      invisible(utils::capture.output(
-        invisible(utils::capture.output(
-          suppressMessages(suppressWarnings(
-            .eval_r_file_under_trace(
-              path,
-              envir = run_env,
-              activate = activate,
-              deactivate = deactivate
-            )
-          )),
-          type = "output"
-        )),
-        type = "message"
-      ))
-      NULL
-    }, error = function(e) conditionMessage(e))
-    if (is.null(err)) {
-      files_ok <- files_ok + 1L
-    } else {
-      files_failed <- files_failed + 1L
-      errors[[basename(path)]] <- err
-    }
-  }
-
-  list(
-    files_total = length(resolved),
-    files_ok = files_ok,
-    files_failed = files_failed,
-    errors = errors
-  )
+  .with_trace_sandbox("r-typeshed-scr-", function(work_dir) {
+    .run_r_files_in_dir(resolved, work_dir, activate = activate, deactivate = deactivate)
+  })
 }
 
 # Compare one function's aggregated observations against its stub signature.
@@ -757,6 +693,30 @@ diff_function_observation <- function(fn_name, obs, sig) {
     )
   }
 
+  check_relative_length <- function(declared, claim, detail) {
+    al <- obs$arg_length
+    if (!is.null(al) && al$mismatch_calls > 0L) {
+      ex_strs <- vapply(al$examples, function(ex) {
+        sprintf("%s=%d -> return=%d", al$param_name, ex$arg_length, ex$return_length)
+      }, character(1))
+      add_finding(
+        kind = "relative_length_mismatch",
+        declared = declared,
+        observed = list(
+          param_name = al$param_name,
+          checked_calls = al$checked_calls,
+          mismatch_calls = al$mismatch_calls,
+          examples = al$examples
+        ),
+        message = sprintf(
+          "stub claims %s (param '%s') but %d/%d call(s) %s (e.g. %s)",
+          claim, al$param_name, al$mismatch_calls, al$checked_calls,
+          detail, paste(ex_strs, collapse = "; ")
+        )
+      )
+    }
+  }
+
   # Bare string return: "arg0" carries an arg0 relative-length claim unless
   # overridden by return_length or a column-changing schema_effect;
   # "concat_of_args" is symbolic.
@@ -764,27 +724,7 @@ diff_function_observation <- function(fn_name, obs, sig) {
     has_len_changing_schema <- !is.null(sig$schema_effect) &&
       !(as.character(sig$schema_effect)[[1L]] %in% .length_preserving_schema_effects)
     if (identical(ret, "arg0") && is.null(sig$return_length) && !has_len_changing_schema) {
-      al <- obs$arg_length
-      if (!is.null(al) && al$mismatch_calls > 0L) {
-        ex_strs <- vapply(al$examples, function(ex) {
-          sprintf("%s=%d -> return=%d", al$param_name, ex$arg_length, ex$return_length)
-        }, character(1))
-        add_finding(
-          kind = "relative_length_mismatch",
-          declared = "arg0",
-          observed = list(
-            param_name = al$param_name,
-            checked_calls = al$checked_calls,
-            mismatch_calls = al$mismatch_calls,
-            examples = al$examples
-          ),
-          message = sprintf(
-            "stub claims return 'arg0' (param '%s') but %d/%d call(s) differed in length (e.g. %s)",
-            al$param_name, al$mismatch_calls, al$checked_calls,
-            paste(ex_strs, collapse = "; ")
-          )
-        )
-      }
+      check_relative_length("arg0", "return 'arg0'", "differed in length")
     }
     return(findings)
   }
@@ -849,27 +789,7 @@ diff_function_observation <- function(fn_name, obs, sig) {
         )
       }
     } else if (!is.na(parse_arg_length_index(decl_len))) {
-      al <- obs$arg_length
-      if (!is.null(al) && al$mismatch_calls > 0L) {
-        ex_strs <- vapply(al$examples, function(ex) {
-          sprintf("%s=%d -> return=%d", al$param_name, ex$arg_length, ex$return_length)
-        }, character(1))
-        add_finding(
-          kind = "relative_length_mismatch",
-          declared = decl_len,
-          observed = list(
-            param_name = al$param_name,
-            checked_calls = al$checked_calls,
-            mismatch_calls = al$mismatch_calls,
-            examples = al$examples
-          ),
-          message = sprintf(
-            "stub claims length '%s' (param '%s') but %d/%d call(s) differed (e.g. %s)",
-            decl_len, al$param_name, al$mismatch_calls, al$checked_calls,
-            paste(ex_strs, collapse = "; ")
-          )
-        )
-      }
+      check_relative_length(decl_len, sprintf("length '%s'", decl_len), "differed")
     }
   }
 

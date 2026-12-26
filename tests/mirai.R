@@ -24,8 +24,6 @@ daemons(1, sync = TRUE)
 status_value <- status()
 stopifnot(is.list(status_value), identical(names(status_value)[1], 'connections'))
 stopifnot(is.integer(status_value$connections), is.character(status_value$daemons))
-# A dollar access on the result must be valid R.
-stopifnot(is.integer(status_value$connections))
 daemons(0)
 
 # Exports: every exported function has a signature; the exported bytecode

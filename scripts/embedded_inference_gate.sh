@@ -13,30 +13,17 @@ set -euo pipefail
 
 RY_BIN="${1:-ry}"
 STUBS_DIR="${2:-stubs}"
+GATE_NAME="embedded-inference-gate"
 
-export RY_NO_INSTALLED_LIBRARIES=1
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(cd "$script_dir/.." && pwd)
+# shellcheck source=scripts/inference_gate_lib.sh
+source "$script_dir/inference_gate_lib.sh"
+gate_init_env
 
-case "$RY_BIN" in
-  /*) ;;
-  */*) RY_BIN="$PWD/$RY_BIN" ;;
-esac
-
-repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 embedded_dir="$repo_root/tests/inference/embedded"
 expectations="$embedded_dir/expectations.json"
 dump_expectations="$embedded_dir/dump-expectations.json"
-
-failures=0
-checked=0
-
-fail() {
-  printf 'embedded-inference-gate FAIL: %s\n' "$1"
-  failures=$((failures + 1))
-}
-
-pass() {
-  printf 'embedded-inference-gate ok: %s\n' "$1"
-}
 
 # --- step 1: embedded check diagnostics (NO --typeshed) ----------------------
 # Stage fixtures in a scratch directory outside tests/ so path-based test
@@ -47,48 +34,10 @@ check_root="$scratch_root/check"
 dump_root="$scratch_root/dump"
 mkdir -p "$check_root" "$dump_root"
 
-for fixture in "$embedded_dir"/*-clean.R "$embedded_dir"/*-diag.R; do
-  [ -e "$fixture" ] || continue
-  stem=$(basename "$fixture" .R)
-  checked=$((checked + 1))
-  cp "$fixture" "$check_root/$stem.R"
-  actual=$("$RY_BIN" check --exit-zero --color never \
-    --output-format json "$check_root/$stem.R" 2>/dev/null \
-    | python3 -c 'import json,sys; print(json.dumps(sorted(
-        [(d["code"], d["severity"], d["line"], d["column"])
-         for d in json.load(sys.stdin)])))')
-  expected=$(python3 -c 'import json,sys; print(json.dumps(sorted(
-      [(d["code"], d["severity"], d["line"], d["column"])
-       for d in json.load(open(sys.argv[1]))[sys.argv[2]]])))' \
-    "$expectations" "$stem")
-  if [ "$actual" = "$expected" ]; then
-    pass "embedded check $stem"
-  else
-    fail "embedded check $stem: expected $expected, got $actual"
-  fi
-done
+gate_run_checks "$embedded_dir" "$expectations" "embedded check" "$check_root"
 
 # --- step 2: embedded dump-types (NO ry.toml typeshed override) --------------
-for fixture in "$embedded_dir"/dump-*.R; do
-  [ -e "$fixture" ] || continue
-  stem=$(basename "$fixture" .R)
-  stem="${stem#dump-}"
-  checked=$((checked + 1))
-  cp "$fixture" "$dump_root/$stem.R"
-  actual=$(cd "$dump_root" && "$RY_BIN" dump-types --format json "$stem.R" 2>/dev/null \
-    | python3 -c 'import json,sys; print(json.dumps(
-        {b["name"]: b["type"]
-         for b in json.load(sys.stdin)["files"][0]["scopes"][0]["bindings"]},
-        sort_keys=True))')
-  expected=$(python3 -c 'import json,sys; print(json.dumps(
-      json.load(open(sys.argv[1]))[sys.argv[2]]["bindings"], sort_keys=True))' \
-    "$dump_expectations" "$stem")
-  if [ "$actual" = "$expected" ]; then
-    pass "embedded dump $stem"
-  else
-    fail "embedded dump $stem: expected $expected, got $actual"
-  fi
-done
+gate_run_dumps "$embedded_dir" "$dump_expectations" "$dump_root" "embedded dump"
 
 # --- step 3: provenance divergence witness -----------------------------------
 # Prove that --typeshed disables SpecialCallProvenance::Proven on the exact
@@ -97,11 +46,7 @@ done
 witness="$embedded_dir/special-forms-diag.R"
 if [ -e "$witness" ]; then
   checked=$((checked + 1))
-  override_actual=$("$RY_BIN" check --typeshed "$STUBS_DIR" --exit-zero --color never \
-    --output-format json "$witness" 2>/dev/null \
-    | python3 -c 'import json,sys; print(json.dumps(sorted(
-        [(d["code"], d["severity"], d["line"], d["column"])
-         for d in json.load(sys.stdin)])))')
+  override_actual=$(gate_collect_diagnostics "$witness" --typeshed "$STUBS_DIR")
   if [ "$override_actual" = "[]" ]; then
     pass "provenance witness (--typeshed override suppresses SpecialCallProvenance::Proven)"
   else

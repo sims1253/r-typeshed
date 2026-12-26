@@ -5,13 +5,6 @@ root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 doc <- jsonlite::read_json(file.path(root, "stubs", "ggplot2", "ggplot2.json"))
 exports <- getNamespaceExports("ggplot2")
 lazydata <- ls(asNamespace("ggplot2")$.__NAMESPACE__.$lazydata, all.names = TRUE)
-stopifnot(all(c(names(doc$functions), names(doc$datasets)) %in% union(exports, lazydata)))
-for (name in names(doc$functions)) {
-  fn <- getExportedValue("ggplot2", name)
-  stopifnot(is.function(fn))
-  stopifnot(identical(unlist(doc$functions[[name]]$params, use.names = FALSE), names(formals(fn))))
-  stopifnot(identical(doc$functions[[name]]$return$mode, "opaque"))
-}
 # R skips a same-named NULL parameter when finding a callable in the namespace.
 local({
   margin <- ggplot2::margin
@@ -23,7 +16,6 @@ local({
   stopifnot(inherits(value, "unit"), identical(as.numeric(value), c(1, 2, 3, 4)))
 })
 stopifnot(is.environment(ggplot2::Geom), !is.function(ggplot2::Geom))
-stopifnot(identical(doc$datasets$Geom$mode, "opaque"))
 stopifnot(identical(typeof(ggplot2::.pt), doc$datasets$.pt$mode))
 stopifnot(identical(length(ggplot2::.pt), as.integer(doc$datasets$.pt$length)))
 stopifnot(!anyNA(ggplot2::.pt), !doc$datasets$.pt$na)
@@ -34,7 +26,6 @@ local({
   key <- ggplot2::draw_key_text(list(label = "a", colour = "black", size = 3), list(), 5)
   stopifnot(grid::is.grob(key))
 })
-cat("ggplot2 drawing exports and callable fallback verified.\n")
 
 # Inventory every live export, without claiming result types for dispatched calls.
 functions <- exports[vapply(exports, function(name) is.function(getExportedValue("ggplot2", name)), logical(1))]
@@ -43,6 +34,7 @@ stopifnot(setequal(names(doc$datasets), union(setdiff(exports, functions), lazyd
 for (name in functions) {
   sig <- doc$functions[[name]]
   stopifnot(all(vapply(sig$params, is.character, logical(1))))
+  stopifnot(identical(unlist(sig$params, use.names = FALSE), names(formals(getExportedValue("ggplot2", name)))))
   stopifnot(identical(sig$return, list(mode = "opaque", length = "unknown", na = TRUE)))
   stopifnot(is.null(sig$force), is.null(sig$higher_order))
 }

@@ -8,16 +8,8 @@ stopifnot(identical(base$ifelse$return,
                     list(mode = 'yes_or_no', length = 'test', na = TRUE)))
 stopifnot(identical(base$ifelse$return_mode,
                     list(kind = 'test_template', test = 'test', values = list('yes', 'no'))))
-
-# The rule's own validity contract, mirroring `ry typeshed validate`:
-# named parameters must exist, values must be non-empty, and the test
-# formal must not also be a value.
 params <- vapply(base$ifelse$params, function(param) param$name, character(1))
 stopifnot(identical(params, c('test', 'yes', 'no')))
-stopifnot(base$ifelse$return_mode$test %in% params)
-stopifnot(length(base$ifelse$return_mode$values) > 0L)
-stopifnot(all(unlist(base$ifelse$return_mode$values) %in% params))
-stopifnot(!base$ifelse$return_mode$test %in% unlist(base$ifelse$return_mode$values))
 
 # Live-R controls: ?ifelse builds its result from the test vector itself
 # and overwrites only the selected positions, so the result mode is

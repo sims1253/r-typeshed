@@ -72,60 +72,49 @@ cp -r "$repo_root/stubs/." "$mutated/"
 
 case "$MUTATION" in
   density-length)
-    python3 - "$mutated/base/base.json" <<'EOF'
-import json, sys
-path = sys.argv[1]
-stub = json.load(open(path))
-entry = stub["functions"]["dnorm"]
-assert entry["return"] == {"mode": "double", "length": "unknown", "na": True}, entry["return"]
-entry["return"] = {"mode": "double", "length": "arg0", "na": True}
-json.dump(stub, open(path, "w"), indent=2)
-print("mutation applied: dnorm return length unknown -> arg0 (na stays true)")
-EOF
+    mut_fn='dnorm'
+    mut_expected='{"mode": "double", "length": "unknown", "na": true}'
+    mut_replacement='{"mode": "double", "length": "arg0", "na": true}'
+    mut_desc='dnorm return length unknown -> arg0 (na stays true)'
+    required_failure='inference-gate FAIL: dump density'
     ;;
   as-vector-arg0)
-    python3 - "$mutated/base/base.json" <<'EOF'
-import json, sys
-path = sys.argv[1]
-stub = json.load(open(path))
-entry = stub["functions"]["as.vector"]
-assert entry["return"] == {"mode": "opaque", "length": "unknown", "na": True}, entry["return"]
-entry["return"] = "arg0"
-json.dump(stub, open(path, "w"), indent=2)
-print("mutation applied: as.vector return opaque/unknown -> arg0")
-EOF
+    mut_fn='as.vector'
+    mut_expected='{"mode": "opaque", "length": "unknown", "na": true}'
+    mut_replacement='"arg0"'
+    mut_desc='as.vector return opaque/unknown -> arg0'
+    required_failure='inference-gate FAIL: dump as-vector'
     ;;
   append-concat)
-    python3 - "$mutated/base/base.json" <<'EOF'
-import json, sys
-path = sys.argv[1]
-stub = json.load(open(path))
-entry = stub["functions"]["append"]
-assert entry["return"] == {"mode": "opaque", "length": "unknown", "na": True}, entry["return"]
-entry["return"] = "concat_of_args"
-json.dump(stub, open(path, "w"), indent=2)
-print("mutation applied: append return opaque/unknown -> concat_of_args")
-EOF
+    mut_fn='append'
+    mut_expected='{"mode": "opaque", "length": "unknown", "na": true}'
+    mut_replacement='"concat_of_args"'
+    mut_desc='append return opaque/unknown -> concat_of_args'
+    required_failure='inference-gate FAIL: dump append'
     ;;
   *)
-    echo "unknown mutation: $MUTATION (density-length, as-vector-arg0, append-concat)" >&2
+    echo "unknown mutation: $MUTATION (density-length, as-vector-arg0, append-concat, installed-library)" >&2
     exit 2
     ;;
 esac
+
+python3 - "$mutated/base/base.json" "$mut_fn" "$mut_expected" "$mut_replacement" "$mut_desc" <<'EOF'
+import json, sys
+path, fn, expected, replacement, desc = sys.argv[1:6]
+with open(path) as f:
+    stub = json.load(f)
+entry = stub["functions"][fn]
+assert entry["return"] == json.loads(expected), entry["return"]
+entry["return"] = json.loads(replacement)
+with open(path, "w") as f:
+    json.dump(stub, f, indent=2)
+print(f"mutation applied: {desc}")
+EOF
 
 # The mutation must stay schema-valid: an invalid mutant would fail the
 # validate job instead of proving the inference gate bites. Hermetic like
 # the gate: validation must not read an installed library either.
 RY_NO_INSTALLED_LIBRARIES=1 "$RY_BIN" typeshed validate "$mutated" >/dev/null
-
-# Each mutation must be caught by a specific fixture failing with an
-# expected/actual mismatch; a bare nonzero exit could also mean a harness
-# crash (missing binary, malformed JSON), which would prove nothing.
-case "$MUTATION" in
-  density-length)   required_failure='inference-gate FAIL: dump density' ;;
-  as-vector-arg0)   required_failure='inference-gate FAIL: dump as-vector' ;;
-  append-concat)    required_failure='inference-gate FAIL: dump append' ;;
-esac
 
 set +e
 gate_output=$("$repo_root/scripts/inference_gate.sh" "$RY_BIN" "$mutated" 2>&1)
@@ -137,6 +126,9 @@ if [ "$gate_status" -eq 0 ]; then
   printf 'mutation self-test FAIL: gate passed on the %s mutant; it must fail.\n' "$MUTATION" >&2
   exit 1
 fi
+# Each mutation must be caught by a specific fixture failing with an
+# expected/actual mismatch; a bare nonzero exit could also mean a harness
+# crash (missing binary, malformed JSON), which would prove nothing.
 if ! grep -qF "$required_failure" <<<"$gate_output"; then
   printf 'mutation self-test FAIL: gate exited nonzero on the %s mutant without the expected %s mismatch; a harness failure proves nothing.\n' \
     "$MUTATION" "$required_failure" >&2

@@ -8,7 +8,6 @@ sys.source(file.path(root, "scripts", "run_tests.R"), env)
 
 # 1. Fixture repo: verify automatic discovery and classification.
 fixture <- tempfile("runner-fixture-")
-on.exit(unlink(fixture, recursive = TRUE), add = TRUE)
 dir.create(file.path(fixture, "tests", "inference"), recursive = TRUE)
 dir.create(file.path(fixture, "stubs", "fakepkg"), recursive = TRUE)
 dir.create(file.path(fixture, "stubs", "grid"), recursive = TRUE)
@@ -76,12 +75,7 @@ for (audit in env$discover_required_audits()) {
 req_opts <- env$parse_runner_args(c("--suite", "required"))
 # Required suite must clear an inherited RT_TYPESHED_DRIFT=1 so pinned-version
 # checks cannot be silently skipped by the caller's environment.
-prev_drift <- Sys.getenv(drift_var, unset = NA_character_)
 do.call(Sys.setenv, setNames(list("1"), drift_var))
-on.exit({
-  if (is.na(prev_drift)) Sys.unsetenv(drift_var)
-  else do.call(Sys.setenv, setNames(list(prev_drift), drift_var))
-}, add = TRUE)
 writeLines("cat('fakepkg ok\\n')", file.path(fixture, "tests", "fakepkg.R"))
 stopifnot(identical(env$run_suite(req_opts, root = fixture), 1L))
 

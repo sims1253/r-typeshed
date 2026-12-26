@@ -6,17 +6,6 @@
 
 standard_packages <- c("base", "methods", "datasets", "utils", "grDevices", "graphics", "stats")
 
-dataset_length <- function(value) {
-  known <- c(
-    0L:9L, 11L, 12L, 15L, 19L:21L, 24L, 26L, 30L:32L, 35L, 39L, 43L,
-    47L:50L, 54L, 60L, 64L, 66L, 70L:72L, 84L, 88L, 98L, 100L, 132L,
-    141L, 150L, 153L, 176L, 240L, 248L, 272L, 289L, 468L, 578L, 1000L,
-    2820L
-  )
-  length <- length(value)
-  if (length %in% known) as.character(length) else "unknown"
-}
-
 dataset_type <- function(value) {
   classes <- class(value)
   mode <- switch(typeof(value),
@@ -24,7 +13,7 @@ dataset_type <- function(value) {
     integer = "integer", list = "list", logical = "logical", raw = "raw",
     "opaque"
   )
-  result <- list(mode = mode, length = dataset_length(value), na = anyNA(value))
+  result <- list(mode = mode, length = as.character(length(value)), na = anyNA(value))
   if (!identical(classes, implicit_class(value))) result$class <- as.list(unname(classes))
   if (is.data.frame(value)) {
     result$columns <- lapply(value, dataset_type)
