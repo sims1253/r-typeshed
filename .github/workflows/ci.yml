@@ -24,30 +24,47 @@ jobs:
       - name: Read consumer revision
         id: consumer
         run: echo "ref=$(cat .github/ry-consumer)" >> "$GITHUB_OUTPUT"
-      - name: Check out ry source
+      # Ordinary stub edits do not change the pinned consumer commit SHA.
+      # Restore the cached binary before checking out ry or installing Rust.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        id: binary
+        with:
+          path: ${{ runner.temp }}/ry-consumer/ry
+          key: consumer-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.consumer.outputs.ref }}-${{ hashFiles('.github/workflows/ci.yml') }}
+      - name: Download prebuilt ry release binary
+        id: prebuilt
+        if: steps.binary.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RY_REF: ${{ steps.consumer.outputs.ref }}
+        run: |
+          set +e
+          scripts/fetch_ry.sh "$RY_REF" "$RUNNER_TEMP/ry-consumer/ry"
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            exit "$rc"
+          fi
+      - name: Check out ry source (fallback)
+        if: steps.binary.outputs.cache-hit != 'true' && steps.prebuilt.outputs.found != 'true'
         uses: actions/checkout@v4
         with:
           repository: sims1253/ry
           ref: ${{ steps.consumer.outputs.ref }}
           path: ry
       - uses: dtolnay/rust-toolchain@stable
-      - name: Fingerprint the consumer toolchain
-        id: toolchain
-        run: echo "key=$(rustc -Vv | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      # Ordinary stub edits do not change the pinned consumer source. Cache
-      # its executable, not just dependencies that leave workspace crates
-      # to be recompiled. Workflow changes invalidate build configuration.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        id: binary
-        with:
-          path: ${{ runner.temp }}/ry-consumer/ry
-          key: consumer-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.consumer.outputs.ref }}-${{ steps.toolchain.outputs.key }}-${{ hashFiles('ry/Cargo.lock', '.github/workflows/ci.yml') }}
+        if: steps.binary.outputs.cache-hit != 'true' && steps.prebuilt.outputs.found != 'true'
       - uses: Swatinem/rust-cache@v2
-        if: steps.binary.outputs.cache-hit != 'true'
+        if: steps.binary.outputs.cache-hit != 'true' && steps.prebuilt.outputs.found != 'true'
         with:
           workspaces: ry -> target
-      - name: Build ry
-        if: steps.binary.outputs.cache-hit != 'true'
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: Build ry (fallback)
+        if: steps.binary.outputs.cache-hit != 'true' && steps.prebuilt.outputs.found != 'true'
         run: |
           cargo build --locked --manifest-path ry/Cargo.toml -p ry-cli --release
           mkdir -p "$RUNNER_TEMP/ry-consumer"
@@ -65,21 +82,51 @@ jobs:
           key: ${{ steps.binary.outputs.cache-primary-key }}
       - name: Validate stubs
         run: '"$RUNNER_TEMP/ry-consumer/ry" typeshed validate stubs/'
-      - name: Check candidate stubs through ry inference
-        # Preserve diagnostics from the other gates when validation fails.
-        # A failure still fails the job; none uses continue-on-error.
+      - name: Run inference gate and self-tests in parallel
+        # Each check uses its own scratch directory and only reads the built
+        # binary and stubs/, so they can run side by side while preserving
+        # separate failure diagnostics.
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: scripts/inference_gate.sh "$RUNNER_TEMP/ry-consumer/ry" stubs/
-      - name: Prove the gate bites (mutation self-test)
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: scripts/inference_mutation_test.sh "$RUNNER_TEMP/ry-consumer/ry"
-      - name: Prove the gate ignores installed libraries (hermetic self-test)
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: scripts/inference_mutation_test.sh "$RUNNER_TEMP/ry-consumer/ry" installed-library
+        run: |
+          log_dir=$(mktemp -d)
+          pids=() titles=()
+          start() {
+            titles+=("$1")
+            shift
+            "$@" > "$log_dir/${#pids[@]}" 2>&1 &
+            pids+=($!)
+          }
+
+          start "Check candidate stubs through ry inference" \
+            scripts/inference_gate.sh "$RUNNER_TEMP/ry-consumer/ry" stubs/
+          start "Prove the gate bites (mutation self-test)" \
+            scripts/inference_mutation_test.sh "$RUNNER_TEMP/ry-consumer/ry"
+          start "Prove the gate ignores installed libraries (hermetic self-test)" \
+            scripts/inference_mutation_test.sh "$RUNNER_TEMP/ry-consumer/ry" installed-library
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            status=0
+            wait "${pids[$i]}" || status=$?
+            echo "::group::${titles[$i]} (exit $status)"
+            cat "$log_dir/$i"
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              echo "::error::${titles[$i]} failed with exit code $status"
+              failed=1
+            fi
+          done
+          rm -rf "$log_dir"
+          exit "$failed"
 
   embedded-consumer:
     name: Consumer (embedded SpecialCallProvenance)
     runs-on: ubuntu-latest
+    env:
+      # Debug binaries carry identical checker semantics (ry's Cargo.toml already
+      # compiles dependencies at opt-level=2), while skipping release codegen and
+      # DWARF debuginfo cuts the per-PR compile by ~3-4x.
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@v4
       - name: Read consumer revision
@@ -95,14 +142,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ry -> target
+          save-if: ${{ github.ref == 'refs/heads/master' }}
       - name: Vendor candidate stubs into ry
         run: |
           find ry/crates/ry-typeshed/vendor -mindepth 1 -maxdepth 1 ! -name SOURCE -exec rm -rf {} +
           cp -r stubs/* ry/crates/ry-typeshed/vendor/
       - name: Build ry with embedded candidate stubs
-        run: cargo build --locked --manifest-path ry/Cargo.toml -p ry-cli --release
+        run: cargo build --locked --manifest-path ry/Cargo.toml -p ry-cli
       - name: Run embedded inference gate
-        run: scripts/embedded_inference_gate.sh ry/target/release/ry stubs/
+        run: scripts/embedded_inference_gate.sh ry/target/debug/ry stubs/
 
   generators:
     runs-on: ubuntu-latest
