@@ -2,7 +2,15 @@ name: CI
 
 on:
   push:
+    branches: [master]
+    tags: ["v*"]
   pull_request:
+
+# Cancel superseded in-flight PR runs; keep every master/tag push complete so
+# default-branch caches are always populated.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
