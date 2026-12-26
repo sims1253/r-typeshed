@@ -32,8 +32,31 @@
   candidate
 }
 
-# Base-family packages whose functions live in stubs/base/base.json.
-.base_family_packages <- c("base", "stats", "utils", "graphics", "grDevices", "methods")
+source(local({
+  sourced <- NULL
+  for (i in rev(seq_len(sys.nframe()))) {
+    fn <- sys.function(i)
+    if (identical(fn, base::source)) {
+      sourced <- sys.frame(i)$ofile
+      if (!is.null(sourced)) break
+    }
+    if (identical(fn, base::sys.source)) {
+      sourced <- sys.frame(i)$file
+      if (!is.null(sourced)) break
+    }
+  }
+  if (is.null(sourced)) {
+    file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+    if (length(file_arg)) sourced <- sub("^--file=", "", file_arg[[1L]])
+  }
+  if (!is.null(sourced) && nzchar(sourced) && file.exists(sourced)) {
+    file.path(dirname(normalizePath(sourced, mustWork = TRUE)), "common.R")
+  } else if (file.exists("common.R")) {
+    normalizePath("common.R", mustWork = TRUE)
+  } else {
+    file.path(normalizePath(".", mustWork = TRUE), "scripts", "common.R")
+  }
+}), local = TRUE)
 
 # Fundamental base functions that are part of the evaluator or tracing machinery
 # and must never be traced to avoid recursion or corrupting trace().
@@ -60,14 +83,6 @@
   "data_mask", "tidy_select"
 )
 
-# Check version equality using package_version (dot-vs-dash tolerant).
-same_version <- function(a, b) {
-  if (length(a) != 1L || length(b) != 1L || is.na(a) || is.na(b)) return(FALSE)
-  parsed <- tryCatch(list(package_version(a), package_version(b)), error = function(e) NULL)
-  if (is.null(parsed)) return(identical(as.character(a), as.character(b)))
-  identical(parsed[[1L]], parsed[[2L]])
-}
-
 # Read the pinned upstream version for a package from upstream-versions.json,
 # returning NULL if the file or entry is absent.
 resolve_pinned_version <- function(pkg, stub_root = .default_stub_root()) {
@@ -78,7 +93,7 @@ resolve_pinned_version <- function(pkg, stub_root = .default_stub_root()) {
   pins <- tryCatch(jsonlite::read_json(pins_path), error = function(e) NULL)
   if (!is.list(pins)) return(NULL)
   if (!is.null(pins[[pkg]])) return(as.character(pins[[pkg]])[[1L]])
-  if (pkg %in% .base_family_packages && !is.null(pins[["base"]])) {
+  if (pkg %in% BASE_SEARCH_PACKAGES && !is.null(pins[["base"]])) {
     return(as.character(pins[["base"]])[[1L]])
   }
   NULL
@@ -90,21 +105,9 @@ resolve_stub_path <- function(pkg, stub_root = .default_stub_root()) {
   if (!is.character(pkg) || length(pkg) != 1L || !nzchar(pkg)) {
     stop("package name must be a non-empty string", call. = FALSE)
   }
-  exact <- file.path(stub_root, pkg, paste0(pkg, ".json"))
-  if (file.exists(exact)) {
-    return(normalizePath(exact, mustWork = TRUE))
-  }
-  if (dir.exists(stub_root)) {
-    dirs <- list.dirs(stub_root, full.names = TRUE, recursive = FALSE)
-    matches <- dirs[tolower(basename(dirs)) == tolower(pkg)]
-    if (length(matches) == 1L) {
-      jsons <- list.files(matches[[1L]], pattern = "[.]json$", full.names = TRUE)
-      if (length(jsons) == 1L) {
-        return(normalizePath(jsons[[1L]], mustWork = TRUE))
-      }
-    }
-  }
-  if (pkg %in% .base_family_packages) {
+  found <- find_stub_file(pkg, stub_root)
+  if (!is.null(found)) return(found)
+  if (pkg %in% BASE_SEARCH_PACKAGES) {
     base_stub <- file.path(stub_root, "base", "base.json")
     if (file.exists(base_stub)) {
       return(normalizePath(base_stub, mustWork = TRUE))

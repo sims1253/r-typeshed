@@ -8,7 +8,31 @@
 
 NSE_SENTINEL_SYMBOL <- ".r_typeshed_nse_sentinel"
 NSE_ERROR_TAG <- "r-typeshed-nse-sentinel-forced"
-STANDARD_PACKAGES <- c("base", "stats", "utils", "graphics", "grDevices", "methods")
+source(local({
+  sourced <- NULL
+  for (i in rev(seq_len(sys.nframe()))) {
+    fn <- sys.function(i)
+    if (identical(fn, base::source)) {
+      sourced <- sys.frame(i)$ofile
+      if (!is.null(sourced)) break
+    }
+    if (identical(fn, base::sys.source)) {
+      sourced <- sys.frame(i)$file
+      if (!is.null(sourced)) break
+    }
+  }
+  if (is.null(sourced)) {
+    file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+    if (length(file_arg)) sourced <- sub("^--file=", "", file_arg[[1L]])
+  }
+  if (!is.null(sourced) && nzchar(sourced) && file.exists(sourced)) {
+    file.path(dirname(normalizePath(sourced, mustWork = TRUE)), "common.R")
+  } else if (file.exists("common.R")) {
+    normalizePath("common.R", mustWork = TRUE)
+  } else {
+    file.path(normalizePath(".", mustWork = TRUE), "scripts", "common.R")
+  }
+}), local = TRUE)
 
 LABEL_FUNCTIONS <- c(
   "deparse", "deparse1", "format", "paste", "paste0", "sprintf",
@@ -424,7 +448,7 @@ analyze_body_nse <- function(fn, params = names(get_fn_formals(fn))) {
 # ---------------------------------------------------------------------------
 
 discover_s3_methods <- function(generic_name, package, max_methods = 8L) {
-  ns_list <- unique(c(package, if (identical(package, "base")) STANDARD_PACKAGES))
+  ns_list <- unique(c(package, if (identical(package, "base")) BASE_SEARCH_PACKAGES))
   found <- list()
   priority_classes <- c("data.frame", "formula", "default", "list", "matrix")
 
@@ -1306,7 +1330,7 @@ fn_source_package <- function(fn, fallback_pkg) {
 }
 
 resolve_package_function <- function(name, package, include_standard = TRUE) {
-  pkgs <- if (identical(package, "base") && include_standard) STANDARD_PACKAGES else package
+  pkgs <- if (identical(package, "base") && include_standard) BASE_SEARCH_PACKAGES else package
   for (pkg in pkgs) {
     if (!requireNamespace(pkg, quietly = TRUE)) next
     # Prefer getExportedValue() so re-exports (e.g. dplyr::quo) resolve cleanly.

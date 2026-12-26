@@ -29,13 +29,12 @@ reviewed <- list(
   "rep" = list(params = c("x", "..."), succeeds = TRUE, type = "NULL", length = 0L)
 )
 
+source(file.path(root, "scripts", "common.R"), local = TRUE)
+
 stub <- jsonlite::fromJSON(
   file.path(root, "stubs", "base", "base.json"),
   simplifyVector = FALSE
 )
-param_names <- function(signature) {
-  vapply(signature$params, function(param) if (is.character(param)) param else param$name, character(1))
-}
 first_required <- function(signature) {
   length(signature$params) > 0L &&
     is.list(signature$params[[1L]]) &&
@@ -46,7 +45,7 @@ for (name in names(reviewed)) {
   contract <- reviewed[[name]]
   signature <- stub$functions[[name]]
   if (is.null(signature)) stop(sprintf("Reviewed primitive base::%s is missing from the stub", name))
-  if (!identical(param_names(signature), contract$params)) {
+  if (!identical(extract_param_names(signature$params), contract$params)) {
     stop(sprintf("base::%s stub parameters differ from the reviewed sequence", name))
   }
 

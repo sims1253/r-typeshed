@@ -4,19 +4,13 @@ args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "shiny"
 version <- "1.16.1"
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-functions <- jsonlite::read_json(file.path(root, "stubs/shiny/shiny.json"))$functions
-exports <- getNamespaceExports(pkg)
-callable <- Filter(function(n) is.function(getExportedValue(pkg, n)), exports)
-stopifnot(setequal(names(functions), callable))
-for (n in callable) {
-  params <- functions[[n]]$params
-  actual <- lapply(params, function(p) if (is.list(p)) p$name else p)
-  expected <- as.list(names(formals(getExportedValue(pkg, n))))
-  if (!identical(actual, expected)) stop("Formal mismatch for shiny::", n)
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+functions <- verify_package_inventory(
+  root, pkg, version,
+  check_datasets = FALSE,
+  allow_structured_params = TRUE,
+  check_opaque_functions = FALSE
+)$functions
 
 # Capturing an expression still requires the caller to supply it.
 quoted <- list(

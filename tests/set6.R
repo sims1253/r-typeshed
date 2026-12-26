@@ -3,29 +3,9 @@
 args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 versions <- c(set6 = "0.2.4", dictionar6 = "0.1.3")
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
-
+source(file.path(root, "tests", "helpers", "inventory.R"))
 for (pkg in names(versions)) {
-  # See the RT_TYPESHED_DRIFT note in the single-package oracles: the drift
-  # job skips the version gate so archived-inventory probes stay behavioral.
-  if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-    stopifnot(identical(as.character(packageVersion(pkg)), versions[[pkg]]))
-  }
-  doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-  exports <- getNamespaceExports(pkg)
-  functions <- exports[vapply(exports, function(name) {
-    is.function(getExportedValue(pkg, name))
-  }, logical(1))]
-  stopifnot(setequal(names(doc$functions), functions))
-  stopifnot(setequal(names(doc$datasets), setdiff(exports, functions)))
-  for (name in functions) {
-    sig <- doc$functions[[name]]
-    stopifnot(identical(sig$params, as.list(names(formals(getExportedValue(pkg, name))))))
-    stopifnot(identical(sig$return, opaque))
-  }
-  for (name in names(doc$datasets)) {
-    stopifnot(identical(doc$datasets[[name]], opaque))
-  }
+  verify_package_inventory(root, pkg, versions[[pkg]])
 }
 
 # R6 generators are exported objects; their $new members construct instances.

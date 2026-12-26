@@ -398,4 +398,40 @@ stopifnot(
 )
 unlink(tmp_dir, recursive = TRUE)
 
+# Sourcing scripts/trace_observed_types.R from an unrelated working directory
+# (via both sys.source() and source()) and from an external driver script must
+# resolve scripts/common.R relative to the sourced script itself.
+ext_dir <- tempfile("rtypeshed_ext_source_")
+dir.create(ext_dir)
+old_wd <- getwd()
+setwd(ext_dir)
+tryCatch({
+  expr <- sprintf(
+    "e <- new.env(parent = globalenv()); sys.source(%s, envir = e); stopifnot(is.function(e$find_repo_root)); e2 <- new.env(parent = globalenv()); source(%s, local = e2); stopifnot(is.function(e2$find_repo_root))",
+    deparse(cli_script), deparse(cli_script)
+  )
+  ext_out <- suppressWarnings(system2(rscript, c("--vanilla", "-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  ext_status <- attr(ext_out, "status")
+  stopifnot(is.null(ext_status) || ext_status == 0L)
+
+  driver <- file.path(ext_dir, "driver.R")
+  writeLines(c(
+    "e <- new.env(parent = globalenv())",
+    sprintf("sys.source(%s, envir = e)", deparse(cli_script)),
+    "stopifnot(is.function(e$find_repo_root))"
+  ), driver)
+  drv_out <- suppressWarnings(system2(rscript, c("--vanilla", shQuote(driver)), stdout = TRUE, stderr = TRUE))
+  drv_status <- attr(drv_out, "status")
+  stopifnot(is.null(drv_status) || drv_status == 0L)
+
+  setwd(root)
+  chdir_expr <- "e <- new.env(parent = globalenv()); source('scripts/trace_observed_types.R', local = e, chdir = TRUE); stopifnot(is.function(e$find_repo_root)); e2 <- new.env(parent = globalenv()); sys.source('scripts/trace_observed_types.R', envir = e2, chdir = TRUE); stopifnot(is.function(e2$find_repo_root))"
+  chdir_out <- suppressWarnings(system2(rscript, c("--vanilla", "-e", shQuote(chdir_expr)), stdout = TRUE, stderr = TRUE))
+  chdir_status <- attr(chdir_out, "status")
+  stopifnot(is.null(chdir_status) || chdir_status == 0L)
+}, finally = {
+  setwd(old_wd)
+  unlink(ext_dir, recursive = TRUE)
+})
+
 cat("Real base/stats CLI integration checks passed.\n")

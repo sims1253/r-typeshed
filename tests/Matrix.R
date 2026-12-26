@@ -4,26 +4,13 @@ args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "Matrix"
 version <- "1.7.8"
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
+source(file.path(root, "tests", "helpers", "inventory.R"))
+verify_package_inventory(root, pkg, version, include_lazydata = TRUE)
 
-# The upstream-drift CI job sets RT_TYPESHED_DRIFT so its probes reach the
-# behavioral export/formal checks even when CRAN has moved past this
-# recorded reference version; the required generators job never sets it.
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-doc <- jsonlite::read_json(file.path(root, "stubs", pkg, paste0(pkg, ".json")))
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-# Lazy datasets resolve through :: via the namespace lazydata fallback
-# (the ggplot2 oracle unions it in), but Matrix ships LazyData: no --
-# upstream's LazyDataNote: "not possible, since we use data/*.R and our
-# S4 classes" -- so CAex/KNex/USCounties/wrld_1deg are data()-only and
-# the fallback contributes nothing here. Union it anyway so a future
-# upstream flip cannot widen the :: surface silently, and pin the current
-# behavior: the four load through data() as non-functions but error
+# Matrix ships LazyData: no -- upstream's LazyDataNote: "not possible, since
+# we use data/*.R and our S4 classes" -- so CAex/KNex/USCounties/wrld_1deg
+# are data()-only and the lazydata fallback contributes nothing here. Pin the
+# current behavior: the four load through data() as non-functions but error
 # under getExportedValue.
 lazydata <- ls(asNamespace(pkg)$.__NAMESPACE__.$lazydata, all.names = TRUE)
 stopifnot(identical(lazydata, character()))
@@ -36,18 +23,6 @@ env <- new.env(parent = globalenv())
 data(list = datasets, package = pkg, envir = env)
 for (name in datasets) {
   stopifnot(!is.function(get(name, envir = env)))
-}
-values <- union(setdiff(exports, functions), lazydata)
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(setequal(names(doc$datasets), values))
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  stopifnot(identical(sig$params, as.list(names(formals(getExportedValue(pkg, name))))))
-  stopifnot(identical(sig$return, opaque))
-}
-for (name in values) {
-  stopifnot(!is.function(getExportedValue(pkg, name)))
-  stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
 # Constructors pick the documented S4 classes and the exported generics

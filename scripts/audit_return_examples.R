@@ -24,16 +24,31 @@ ALLOWED_TOP_FIELDS <- c("schema_version", "package", "functions")
 ALLOWED_EXAMPLE_FIELDS <- c("call", "expect", "note")
 ALLOWED_EXPECT_FIELDS <- c("typeof", "class", "length", "anyNA", "is_null")
 COERCION_LADDER <- c("logical", "integer", "double", "complex", "character")
-BASE_SEARCH_PACKAGES <- c("base", "stats", "utils", "graphics", "grDevices", "methods")
-
-find_repo_root <- function() {
-  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-  if (length(file_arg)) {
-    script <- normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)
-    return(dirname(dirname(script)))
+source(local({
+  sourced <- NULL
+  for (i in rev(seq_len(sys.nframe()))) {
+    fn <- sys.function(i)
+    if (identical(fn, base::source)) {
+      sourced <- sys.frame(i)$ofile
+      if (!is.null(sourced)) break
+    }
+    if (identical(fn, base::sys.source)) {
+      sourced <- sys.frame(i)$file
+      if (!is.null(sourced)) break
+    }
   }
-  normalizePath(".", mustWork = TRUE)
-}
+  if (is.null(sourced)) {
+    file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+    if (length(file_arg)) sourced <- sub("^--file=", "", file_arg[[1L]])
+  }
+  if (!is.null(sourced) && nzchar(sourced) && file.exists(sourced)) {
+    file.path(dirname(normalizePath(sourced, mustWork = TRUE)), "common.R")
+  } else if (file.exists("common.R")) {
+    normalizePath("common.R", mustWork = TRUE)
+  } else {
+    file.path(normalizePath(".", mustWork = TRUE), "scripts", "common.R")
+  }
+}), local = TRUE)
 
 typeof_to_stub_mode <- function(tp) {
   if (is.null(tp) || !is.character(tp) || length(tp) != 1L) return("opaque")
@@ -59,13 +74,6 @@ join_coercion_modes <- function(modes) {
   ranks <- match(modes, COERCION_LADDER)
   if (any(is.na(ranks))) return(NULL)
   COERCION_LADDER[[max(ranks)]]
-}
-
-extract_param_names <- function(params) {
-  if (!length(params)) return(character())
-  vapply(params, function(p) {
-    if (is.character(p) && length(p) == 1L) p else as.character(p$name)[[1L]]
-  }, character(1))
 }
 
 callee_matches <- function(expr, pkg, fn_name) {

@@ -7,7 +7,6 @@ args <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "vctrs"
 version <- "0.7.4"
-opaque <- list(mode = "opaque", length = "unknown", na = TRUE)
 curated <- c(
   "data_frame", "obj_is_list", "vec_in", "vec_set_union", "vec_size",
   "vec_slice", "vec_c", "vec_size_common", "vec_recycle_common",
@@ -20,37 +19,14 @@ splice_fns <- c(
   "vec_recycle_common", "vec_size_common", "vec_type_common"
 )
 
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-
-doc <- jsonlite::read_json(file.path(root, "stubs", "vctrs", "vctrs.json"))
-stopifnot(!isTRUE(doc$partial))
-
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(length(values) == 0L)
-stopifnot(is.null(doc$datasets) || length(doc$datasets) == 0L)
-
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  param_names <- vapply(sig$params, function(p) {
-    if (is.character(p)) p else p$name
-  }, character(1))
-  expected_params <- names(formals(getExportedValue(pkg, name)))
-  if (is.null(expected_params)) expected_params <- character(0)
-  stopifnot(identical(param_names, expected_params))
-  if (!name %in% curated) {
-    # Inventory entries stay inference-only: plain names, no arity claims.
-    stopifnot(all(vapply(sig$params, is.character, logical(1))))
-    stopifnot(identical(sig$return, opaque))
-  }
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+doc <- verify_package_inventory(
+  root, pkg, version,
+  check_partial = TRUE,
+  expect_no_datasets = TRUE,
+  allow_structured_params = TRUE,
+  curated = curated
+)
 
 # Dynamic-dots helpers accept `!!!` splice injection on `...`.
 for (name in splice_fns) {

@@ -5,32 +5,15 @@ root <- dirname(dirname(normalizePath(sub("^--file=", "", args[[1]]))))
 pkg <- "R6"
 version <- "2.6.1"
 
-if (Sys.getenv("RT_TYPESHED_DRIFT") == "") {
-  stopifnot(identical(as.character(packageVersion(pkg)), version))
-}
-
-doc <- jsonlite::read_json(file.path(root, "stubs", "R6", "R6.json"))
-stopifnot(!isTRUE(doc$partial))
-
-exports <- getNamespaceExports(pkg)
-functions <- exports[vapply(exports, function(name) {
-  is.function(getExportedValue(pkg, name))
-}, logical(1))]
-values <- setdiff(exports, functions)
-
-stopifnot(setequal(names(doc$functions), functions))
-stopifnot(length(values) == 0L)
-stopifnot(is.null(doc$datasets) || length(doc$datasets) == 0L)
-
-for (name in functions) {
-  sig <- doc$functions[[name]]
-  param_names <- vapply(sig$params, function(p) {
-    if (is.character(p)) p else p$name
-  }, character(1))
-  expected_params <- names(formals(getExportedValue(pkg, name)))
-  if (is.null(expected_params)) expected_params <- character(0)
-  stopifnot(identical(param_names, expected_params))
-}
+source(file.path(root, "tests", "helpers", "inventory.R"))
+doc <- verify_package_inventory(
+  root, pkg, version,
+  check_partial = TRUE,
+  expect_no_datasets = TRUE,
+  allow_structured_params = TRUE,
+  check_opaque_functions = FALSE,
+  check_s3_methods = TRUE
+)
 
 # Preserve curated injects on R6Class.
 stopifnot(length(doc$functions$R6Class$injects) == 1L)
@@ -43,14 +26,6 @@ stopifnot(identical(
 logical_scalar <- list(mode = "logical", length = "1", na = FALSE)
 stopifnot(identical(doc$functions$is.R6$return, logical_scalar))
 stopifnot(identical(doc$functions$is.R6Class$return, logical_scalar))
-
-# Verify registered S3 methods match the installed namespace.
-s3_tbl <- getNamespaceInfo(pkg, "S3methods")
-expected_s3 <- sort(paste(s3_tbl[, 1], s3_tbl[, 2], sep = "."))
-stub_s3 <- sort(vapply(doc$s3_methods, function(m) {
-  paste(m$generic, m$class, sep = ".")
-}, character(1)))
-stopifnot(identical(stub_s3, expected_s3))
 
 # Live-R witnesses for is.R6 and is.R6Class.
 Thing <- R6::R6Class("Thing", public = list(run = function() 1))

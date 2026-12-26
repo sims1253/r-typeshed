@@ -1,19 +1,13 @@
 {
-  "_comment": "Expected inferred binding types per dump fixture, keyed by file stem. Each entry maps a binding name to the exact type string from `ry dump-types`. These fixtures run under an ry.toml whose `typeshed` points at the candidate stubs, because dump-types has no --typeshed flag at the pin and always reads the project config. Asserting the type string (not just diagnostic silence) proves the fact came from the candidate stubs: the embedded snapshot at f2fe5de infers the stale strings recorded in the stale_* fields, which the gate cross-checks when available.",
+  "_comment": "Expected inferred binding types per dump fixture, keyed by file stem. Each entry maps a binding name to the exact type string from `ry dump-types`. These fixtures run under an ry.toml whose `typeshed` points at the candidate stubs, because dump-types has no --typeshed flag at the pin and always reads the project config. Proof that the override path is live is handled by scripts/inference_mutation_test.sh.",
   "sprintf": {
     "bindings": {
       "z": "character<len=0>"
-    },
-    "stale_embedded": {
-      "z": "character<len=1>"
     }
   },
   "density": {
     "bindings": {
       "d": "double<len=?>"
-    },
-    "stale_embedded": {
-      "d": "double<len=1>"
     }
   },
   "nullable-accessors": {
@@ -23,37 +17,21 @@
       "dn": "union[list<len=?>, NULL<len=?>]",
       "nm": "union[character<len=?>, NULL<len=?>]",
       "r": "unknown"
-    },
-    "stale_embedded": {
-      "cn": "character<len=?>",
-      "d": "integer<len=?>",
-      "dn": "unknown",
-      "nm": "character<len=?>",
-      "r": "integer<len=1>"
     }
   },
   "append": {
     "bindings": {
       "a": "unknown"
-    },
-    "stale_embedded": {
-      "a": "integer<len=2>"
     }
   },
   "as-vector": {
     "bindings": {
       "v": "unknown"
-    },
-    "stale_embedded": {
-      "v": "integer<len=1>"
     }
   },
   "aic": {
     "bindings": {
       "m": "unknown"
-    },
-    "stale_embedded": {
-      "m": "double<len=1>"
     }
   },
   "base-classes": {
@@ -65,32 +43,16 @@
       "pt": "double<len=5>:proc_time",
       "s": "unknown",
       "t1": "integer<len=?>:table"
-    },
-    "stale_embedded": {
-      "af": "integer<len=2>:factor",
-      "d": "double<len=?>",
-      "i": "integer<len=?>",
-      "o": "integer<len=2>",
-      "pt": "double<len=3>",
-      "s": "double<len=10>",
-      "t1": "integer<len=?>"
     }
   },
   "math-union": {
     "bindings": {
       "e": "union[double<len=1>, complex<len=1>]"
-    },
-    "stale_embedded": {
-      "e": "double<len=1>"
     }
   },
   "data-table": {
     "bindings": {
       "d": "list<len=?>:data.table,data.frame",
-      "e": "unknown"
-    },
-    "stale_embedded": {
-      "d": "unknown",
       "e": "unknown"
     }
   },
@@ -99,11 +61,6 @@
       "d": "double<len=1>:Date",
       "s": "character<len=1>",
       "t": "double<len=1>:POSIXct,POSIXt"
-    },
-    "stale_embedded": {
-      "d": "double<len=1>",
-      "s": "character<len=1>",
-      "t": "double<len=1>"
     }
   },
   "result-modes": {
@@ -114,14 +71,6 @@
       "q": "list<len=2>{[[1]]:union[integer<len=?>, double<len=?>], [[2]]:union[integer<len=?>, double<len=?>]}",
       "s": "double<len=1>",
       "sm": "unknown"
-    },
-    "stale_embedded": {
-      "a": "integer<len=3>",
-      "m": "integer<len=1>",
-      "md": "integer<len=1>",
-      "q": "list<len=2>{[[1]]:double<len=?>, [[2]]:double<len=?>}",
-      "s": "integer<len=1>",
-      "sm": "double<len=?>"
     }
   },
   "input-modes": {
@@ -132,14 +81,6 @@
       "rc": "character<len=2>",
       "sc": "complex<len=1>",
       "pn": "unknown"
-    },
-    "stale_embedded": {
-      "ac": "unknown",
-      "mc": "opaque<len=1>:?",
-      "me": "integer<len=1>",
-      "rc": "opaque<len=2>:?",
-      "sc": "opaque<len=1>:?",
-      "pn": "integer<len=?>"
     }
   },
   "carrier": {
@@ -147,11 +88,6 @@
       "fn": "function<len=1>:crate",
       "lambda": "function<len=1>:crate",
       "ok": "logical<len=1>"
-    },
-    "stale_embedded": {
-      "fn": "unknown",
-      "lambda": "unknown",
-      "ok": "unknown"
     }
   },
   "covr": {
@@ -162,14 +98,6 @@
       "pal": "character<len=3>",
       "pct": "double<len=1>",
       "tally": "list<len=?>:data.frame"
-    },
-    "stale_embedded": {
-      "excl": "unknown",
-      "flag": "unknown",
-      "inst": "unknown",
-      "pal": "unknown",
-      "pct": "unknown",
-      "tally": "unknown"
     }
   },
   "recycled-math": {
@@ -184,28 +112,12 @@
       "s3": "union[double<len=3>, complex<len=3>]",
       "si": "union[integer<len=1>, double<len=1>]",
       "sw3": "logical<len=3>"
-    },
-    "stale_embedded": {
-      "ew3": "logical<len=1>",
-      "fe": "logical<len=1>",
-      "l3": "union[double<len=1>, complex<len=1>]",
-      "r3": "union[double<len=1>, complex<len=1>]",
-      "r5": "union[double<len=5>, complex<len=5>]",
-      "rf": "double<len=2>",
-      "rk": "double<len=2>",
-      "s3": "union[double<len=1>, complex<len=1>]",
-      "si": "integer<len=1>",
-      "sw3": "logical<len=1>"
     }
   },
   "match-arg": {
     "bindings": {
       "a": "character<len=1>",
       "b": "character<len=?>"
-    },
-    "stale_embedded": {
-      "a": "character<len=1>",
-      "b": "character<len=1>"
     }
   }
 }
