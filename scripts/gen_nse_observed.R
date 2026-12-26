@@ -9,13 +9,27 @@
 NSE_SENTINEL_SYMBOL <- ".r_typeshed_nse_sentinel"
 NSE_ERROR_TAG <- "r-typeshed-nse-sentinel-forced"
 source(local({
-  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-  root <- if (length(file_arg)) {
-    dirname(dirname(normalizePath(sub("^--file=", "", file_arg[[1L]]), mustWork = TRUE)))
-  } else {
-    normalizePath(".", mustWork = TRUE)
+  sourced <- NULL
+  for (i in rev(seq_len(sys.nframe()))) {
+    fn <- sys.function(i)
+    if (identical(fn, base::source)) {
+      sourced <- sys.frame(i)$ofile
+      if (!is.null(sourced)) break
+    }
+    if (identical(fn, base::sys.source)) {
+      sourced <- sys.frame(i)$file
+      if (!is.null(sourced)) break
+    }
   }
-  file.path(root, "scripts", "common.R")
+  if (is.null(sourced)) {
+    file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+    if (length(file_arg)) sourced <- sub("^--file=", "", file_arg[[1L]])
+  }
+  if (!is.null(sourced) && nzchar(sourced)) {
+    file.path(dirname(normalizePath(sourced, mustWork = TRUE)), "common.R")
+  } else {
+    file.path(normalizePath(".", mustWork = TRUE), "scripts", "common.R")
+  }
 }), local = TRUE)
 
 LABEL_FUNCTIONS <- c(
