@@ -29,4 +29,4 @@ for (name in values) {
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
-cat("stringr exports, formals, and string behavior verified.\n")
+cat("stringr exports and formals verified.\n")

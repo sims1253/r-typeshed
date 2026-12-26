@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared harness helpers for scripts/inference_gate.sh and
 # scripts/embedded_inference_gate.sh.
 #

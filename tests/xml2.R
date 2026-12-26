@@ -31,4 +31,4 @@ for (name in values) {
 
 stopifnot(is(xml2::`.__C__xml_document`, "classRepresentation"))
 
-cat("xml2 exports, formals, and document behavior verified.\n")
+cat("xml2 exports, formals, and class representation verified.\n")

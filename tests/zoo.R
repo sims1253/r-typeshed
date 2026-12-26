@@ -29,4 +29,4 @@ for (name in values) {
   stopifnot(identical(doc$datasets[[name]], opaque))
 }
 
-cat("zoo exports, formals, and series behavior verified.\n")
+cat("zoo exports and formals verified.\n")
